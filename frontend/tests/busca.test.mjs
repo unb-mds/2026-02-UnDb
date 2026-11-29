@@ -70,23 +70,23 @@ test("ordena o conjunto inteiro com acentos e homônimos, sem unir IDs nem modif
   assert.deepEqual(ordenarResultados([dados[1], { ...dados[1], id: "0" }], "nome").map(x => x.id), ["0", "3"]);
 });
 
-test("busca por código OU nome une listas completas por ID antes de ordenar", async (t) => {
+test("busca por código OU nome faz uma única chamada com termo e preserva a ordem do backend", async (t) => {
   const chamadas = [];
   const item = (id, nome) => ({ id, nome, codigo: id, departamento: "CIC", creditos: null, identificador_externo: null });
   t.mock.method(globalThis, "fetch", async (url) => {
     chamadas.push(new URL(url));
-    return Response.json(new URL(url).searchParams.has("codigo") ? [item("1", "Zoologia"), item("2", "Álgebra")] : [item("2", "Álgebra"), item("3", "Biologia")]);
+    return Response.json([item("1", "Zoologia"), item("2", "Álgebra"), item("3", "Biologia")]);
   });
   const resultados = await buscarDisciplinas("CIC & teste");
-  assert.equal(chamadas.length, 2);
-  assert.ok(chamadas.every(url => url.pathname === "/api/disciplinas"));
-  assert.equal(chamadas.find(url => url.searchParams.has("codigo")).searchParams.get("codigo"), "CIC & teste");
-  assert.equal(chamadas.find(url => url.searchParams.has("nome")).searchParams.get("nome"), "CIC & teste");
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0].pathname, "/api/disciplinas");
+  assert.deepEqual([...chamadas[0].searchParams.entries()], [["termo", "CIC & teste"]]);
+  assert.deepEqual(resultados.map(x => x.id), ["1", "2", "3"]);
   assert.deepEqual(ordenarResultados(resultados, "nome").map(x => x.id), ["2", "3", "1"]);
 });
 
-test("falha em uma consulta da união não vira lista vazia ou sucesso parcial", async (t) => {
-  t.mock.method(globalThis, "fetch", async (url) => new URL(url).searchParams.has("codigo") ? Response.json([]) : Response.json({ detail: "indisponível" }, { status: 503 }));
+test("falha na busca não vira lista vazia", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ detail: "indisponível" }, { status: 503 }));
   await assert.rejects(buscarDisciplinas("CIC"), { status: 503 });
 });
 
