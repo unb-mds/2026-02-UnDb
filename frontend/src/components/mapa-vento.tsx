@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { EVENTO_TEMA_ALTERADO } from "@/lib/tema";
 
 /*
  * Fundo decorativo do título da home (protótipo da #211): partículas seguem um
@@ -41,6 +42,14 @@ function ruido() {
 
 export default function MapaVento({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  // As cores vêm dos tokens do tema: ao trocar de tema, o desenho recomeça com a nova paleta.
+  const [versaoTema, setVersaoTema] = useState(0);
+
+  useEffect(() => {
+    const trocar = () => setVersaoTema((v) => v + 1);
+    window.addEventListener(EVENTO_TEMA_ALTERADO, trocar);
+    return () => window.removeEventListener(EVENTO_TEMA_ALTERADO, trocar);
+  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -152,7 +161,7 @@ export default function MapaVento({ className = "" }: { className?: string }) {
       window.removeEventListener("pointermove", mover);
       canvas.remove();
     };
-  }, []);
+  }, [versaoTema]);
 
   return <div ref={hostRef} aria-hidden="true" className={`isolate overflow-hidden bg-background ${className}`} />;
 }

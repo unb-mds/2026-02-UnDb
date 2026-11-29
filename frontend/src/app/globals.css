@@ -490,3 +490,66 @@ tbody tr:last-child > * { border-bottom: 0; }
 
 .professor-visual { min-height: 148px; justify-content: center; gap: 12px; }
 .professor-visual .avatar-initials { width: 64px; height: 72px; font-size: 22px; background: var(--surface-accent); border: 1px solid var(--border-strong); }
+
+/*
+ * Modo claro: escolhido pelo usuário no cabeçalho (classe "light" no <html>).
+ * Mantém a mesma identidade (verde UnB nas ações principais, azul de realce)
+ * com contraste AA sobre fundo claro. O tema escuro continua o padrão.
+ */
+:root.light {
+  color-scheme: light;
+  --background: #f5f7fa;
+  --foreground: #0b1220;
+  --ink-soft: #3b4657;
+  --panel: #ffffff;
+  --raised: #eef2f7;
+  --surface-accent: #e3ecfa;
+  --border: #d5dce6;
+  --border-strong: #a9b5c6;
+  --muted: #566173;
+  --accent: #1f5fbf;
+  --accent-hover: #174a96;
+  --accent-soft: #e1ecfd;
+  --on-accent: #ffffff;
+  --success: #0d7a55;
+  --success-soft: #e3f5ec;
+  --primary-border: #006b26;
+  --focus: #00822e;
+  --control-border: #7c8798;
+  --disabled-surface: #e6eaf0;
+  --on-disabled: #4f5b6c;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+}
+
+/* Logo: texto branco no tema escuro, escuro no claro. */
+.logo-tema-claro { display: none; }
+.light .logo-tema-claro { display: block; }
+.light .logo-tema-escuro { display: none; }
+
+/* Valores que no tema escuro estavam fixos e não acompanham os tokens. */
+.light .main-nav a.nav-search:hover { background: var(--ink-soft); color: var(--background); }
+.light .search select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%233b4657' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.light .search input[type="search"] { box-shadow: inset 0 0 0 1px var(--border); }
+.light .avatar-initials { color: #ffffff; }
+.light .professor-visual .avatar-initials { color: var(--foreground); }
+.light .bento-primary { background: radial-gradient(circle at top right, color-mix(in srgb, var(--brand-green) 16%, transparent), transparent 60%), radial-gradient(circle at bottom left, color-mix(in srgb, var(--brand-blue) 14%, transparent), transparent 65%), var(--panel); }
+.light .destaque-visual { background: radial-gradient(circle at top right, color-mix(in srgb, var(--brand-green) 16%, transparent), transparent 60%), radial-gradient(circle at bottom left, color-mix(in srgb, var(--brand-blue) 14%, transparent), transparent 65%), var(--raised); }
+.light .destaque-visual[data-tom] { background: var(--v-fundo); }
+.light .destaque-visual[data-tom="claro"] { --v-fundo: var(--surface-accent); }
+.light .destaque-visual[data-tom="escuro"] { --v-suave: rgba(11, 15, 23, .08); }
+.light .pilha-card[data-tom="claro"] { --pilha-fundo: var(--surface-accent); border-color: var(--border-strong); }
+.light .pilha-card[data-tom="escuro"] { --pilha-suave: rgba(11, 15, 23, .08); }
+.light .destaque-pill { background: var(--v-suave, rgba(11, 15, 23, .08)); }
+.light .pro-card { box-shadow: 0 16px 32px rgba(11, 18, 32, .08); }
+.light .bento-card, .light .tile, .light .destaque { box-shadow: 0 1px 2px rgba(11, 18, 32, .04); }
+
+/* Botão de tema: lua no escuro, sol no claro, com troca girando suave. */
+.theme-toggle { position: relative; display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: 999px; color: var(--foreground); transition: background-color .16s, color .16s; }
+.theme-toggle:hover { background: var(--surface-accent); color: var(--accent); }
+.theme-icon { grid-area: 1 / 1; transition: opacity .24s var(--ease-out), transform .36s var(--ease-out); }
+.theme-icon-sol { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.light .theme-icon-sol { opacity: 1; transform: none; }
+.light .theme-icon-lua { opacity: 0; transform: rotate(90deg) scale(.5); }
+@media (prefers-reduced-motion: reduce) { .theme-icon, .theme-toggle { transition: none; } }
+@media (max-width: 1023px) { .header[data-aberto] .header-actions .theme-toggle { align-self: center; } }
