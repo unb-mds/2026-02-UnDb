@@ -5,6 +5,7 @@ import Rodape from "@/components/rodape";
 import Cabecalho from "@/components/cabecalho";
 import AvisoAgradecimento from "@/components/aviso-agradecimento";
 import { Geist, Geist_Mono } from "next/font/google";
+import { scriptTemaInicial } from "@/lib/tema";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,7 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      // O script abaixo pode trocar "dark" por "light" antes da hidratação.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTemaInicial }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
         <Cabecalho />
