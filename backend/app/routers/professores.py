@@ -4,7 +4,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core import cache_catalogo
 from app.core.database import get_db
+from pydantic import TypeAdapter
 from app.schemas.avaliacao import (
     AvaliacaoAgregadaInsuficienteResponse,
     AvaliacaoAgregadaResponse,
@@ -19,6 +21,9 @@ from app.schemas.comentario import ComentarioPublicoResponse
 from app.services import comentario_service as comentario_svc
 from app.services import institucional_service
 
+_LISTA_PROFESSORES = TypeAdapter(list[ProfessorDetalheResponse])
+_LISTA_DISCIPLINAS = TypeAdapter(list[DisciplinaDetalheResponse])
+
 
 router = APIRouter(prefix="/api/professores", tags=["professores"])
 
@@ -28,7 +33,12 @@ def listar_professores(
     session: Annotated[Session, Depends(get_db)],
     nome: str | None = None,
 ) -> list[ProfessorDetalheResponse]:
-    return institucional_service.listar_professores(session, nome)
+    return cache_catalogo.obter_ou_carregar(
+        ("professores", nome),
+        lambda: _LISTA_PROFESSORES.validate_python(
+            institucional_service.listar_professores(session, nome)
+        ),
+    )
 
 
 @router.get("/{professor_id}", response_model=ProfessorDetalheResponse)
@@ -37,7 +47,12 @@ def obter_professor(
     session: Annotated[Session, Depends(get_db)],
 ) -> ProfessorDetalheResponse:
     try:
-        return institucional_service.obter_professor(session, professor_id)
+        return cache_catalogo.obter_ou_carregar(
+            ("professor", professor_id),
+            lambda: ProfessorDetalheResponse.model_validate(
+                institucional_service.obter_professor(session, professor_id)
+            ),
+        )
     except institucional_service.RecursoInstitucionalNaoEncontradoError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
 
@@ -51,7 +66,12 @@ def listar_disciplinas_do_professor(
     session: Annotated[Session, Depends(get_db)],
 ) -> list[DisciplinaDetalheResponse]:
     try:
-        return institucional_service.listar_disciplinas_do_professor(session, professor_id)
+        return cache_catalogo.obter_ou_carregar(
+            ("disciplinas_do_professor", professor_id),
+            lambda: _LISTA_DISCIPLINAS.validate_python(
+                institucional_service.listar_disciplinas_do_professor(session, professor_id)
+            ),
+        )
     except institucional_service.RecursoInstitucionalNaoEncontradoError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
 

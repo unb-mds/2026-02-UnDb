@@ -49,7 +49,7 @@ export function criarCenarioBusca(professor, disciplina) {
     }
     else if (url.pathname === "/api/professores" || url.pathname === "/api/disciplinas") {
       consultas += 1;
-      const termo = url.searchParams.get("nome") ?? url.searchParams.get("codigo");
+      const termo = url.searchParams.get("nome") ?? url.searchParams.get("termo");
       if (termo === "lenta") {
         await new Promise(resolve => setTimeout(resolve, 900));
         lentasConcluidas += 1;
@@ -62,7 +62,7 @@ export function criarCenarioBusca(professor, disciplina) {
       else if (termo === "vazio") enviar([]);
       else if (termo === "homonimos") enviar([professores[0], { ...professores[1], nome: professores[0].nome }]);
       else if (url.pathname === "/api/professores") enviar(termo === "nova" || termo === "lenta" ? [{ ...professor, nome: termo }] : professores);
-      else enviar(url.searchParams.has("codigo") ? disciplinas.slice(0, 2) : disciplinas.slice(1));
+      else enviar(disciplinas);
     } else if (url.pathname === `/api/professores/${professor.id}`) enviar(professor);
     else if (url.pathname === `/api/professores/${professor.id}/disciplinas`) enviar(falharDisciplinas ? { detail: "Falha nas disciplinas" } : [disciplina], falharDisciplinas ? 503 : 200);
     else if (url.pathname === `/api/professores/${professores[0].id}/disciplinas`) enviar([disciplinas[1]]);

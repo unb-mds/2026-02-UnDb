@@ -132,29 +132,21 @@ function paraAvaliacaoAgregada(wire: AvaliacaoAgregadaWire): AvaliacaoAgregada {
   };
 }
 
-/** GET /api/disciplinas?codigo=&nome= — busca por código exato/parcial ou nome parcial (Issue #45). */
-export async function listarDisciplinas(params: { codigo?: string; nome?: string } = {}): Promise<DisciplinaDetalhe[]> {
+/** GET /api/disciplinas?codigo=&nome=&termo= — `codigo` e `nome` combinam por E; `termo` busca por código OU nome (Issue #45). */
+export async function listarDisciplinas(
+  params: { codigo?: string; nome?: string; termo?: string } = {},
+): Promise<DisciplinaDetalhe[]> {
   const wire = await apiClient.request<DisciplinaDetalheWire[]>("/api/disciplinas", params);
   return wire.map(paraDisciplina);
 }
 
 /**
  * Busca por um único termo que pode ser nome parcial ou código (Issue #45).
- * O backend trata `codigo` e `nome` como filtros combinados por E — para aceitar
- * qualquer um dos dois a partir de um só campo, consulta os dois em paralelo e
- * mescla o resultado, sem repetir disciplina.
+ * Uma só chamada: o backend devolve primeiro as que casam pelo código e depois
+ * as que casam apenas pelo nome, sem repetir disciplina.
  */
 export async function buscarDisciplinas(termo: string): Promise<DisciplinaDetalhe[]> {
-  const [porCodigo, porNome] = await Promise.all([
-    listarDisciplinas({ codigo: termo }),
-    listarDisciplinas({ nome: termo }),
-  ]);
-
-  const porId = new Map<string, DisciplinaDetalhe>();
-  for (const disciplina of [...porCodigo, ...porNome]) {
-    porId.set(disciplina.id, disciplina);
-  }
-  return Array.from(porId.values());
+  return listarDisciplinas({ termo });
 }
 
 /** GET /api/disciplinas/{id} — lança ApiError com naoEncontrado=true em 404. */
