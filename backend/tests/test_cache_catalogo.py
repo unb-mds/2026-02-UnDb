@@ -72,9 +72,13 @@ class CacheCatalogoTest(unittest.TestCase):
             with self.assertRaises(HTTPException):
                 obter_disciplina(uuid4(), self.db)
 
-    def test_ttl_zero_desativa_e_expiracao_recarrega(self) -> None:
-        chamadas = []
-        carregar = lambda: chamadas.append(1) or len(chamadas)
+    def test_ttl_zero_ou_negativo_desativa_o_cache(self) -> None:
+        chamadas: list[int] = []
+
+        def carregar() -> int:
+            chamadas.append(1)
+            return len(chamadas)
+
         self.assertEqual(cache_catalogo.obter_ou_carregar("k", carregar, ttl=0), 1)
         self.assertEqual(cache_catalogo.obter_ou_carregar("k", carregar, ttl=0), 2)
         self.assertEqual(cache_catalogo.obter_ou_carregar("x", carregar, ttl=-1), 3)
