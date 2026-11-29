@@ -31,9 +31,12 @@ def listar_disciplinas_do_professor(db: Session, professor_id: UUID) -> list[Dis
 
 
 def listar_disciplinas(
-    db: Session, codigo: str | None = None, nome: str | None = None
+    db: Session,
+    codigo: str | None = None,
+    nome: str | None = None,
+    termo: str | None = None,
 ) -> list[Disciplina]:
-    return disciplina_repository.listar(db, codigo=codigo, nome=nome)
+    return disciplina_repository.listar(db, codigo=codigo, nome=nome, termo=termo)
 
 
 def obter_disciplina(db: Session, disciplina_id: UUID) -> Disciplina:
