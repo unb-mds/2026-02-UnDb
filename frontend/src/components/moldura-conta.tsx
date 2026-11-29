@@ -20,7 +20,8 @@ export default function MolduraConta({ titulo, descricao, retorno, contexto, opc
       <FundoLiquido />
       <section className={`auth-card flex min-w-0 flex-col gap-5 ${ampla ? "w-full! max-w-5xl" : ""}`} aria-label={rotulo}>
         <Link href="/" aria-label="UnDb — início" className="mb-1 inline-flex min-h-11 w-fit items-center">
-          <Image src="/brand/undb-logo.png" alt="" width={600} height={201} className="h-auto w-28" loading="eager" />
+          <Image src="/brand/undb-logo.png" alt="" width={600} height={201} className="logo-tema-escuro h-auto w-28" loading="eager" />
+          <Image src="/brand/undb-logo-escuro.png" alt="" width={600} height={201} className="logo-tema-claro h-auto w-28" loading="eager" />
         </Link>
         <div>
           <span className="kicker">Sua conta</span>

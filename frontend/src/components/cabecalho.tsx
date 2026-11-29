@@ -7,12 +7,14 @@ import { Suspense, useEffect, useState } from "react";
 import { retornoAvaliacaoSeguro } from "@/lib/retorno-avaliacao";
 import { consultarSessao, EVENTO_SESSAO_ALTERADA } from "@/lib/services/auth";
 import Icone from "./icone";
+import AlternarTema from "./alternar-tema";
 
 type EstadoSessao = "carregando" | "autenticado" | "visitante" | "erro";
 
 function LinksConta({ retorno, sessao = "carregando" }: { retorno?: string | null; sessao?: EstadoSessao }) {
   const query = retorno ? `?returnTo=${encodeURIComponent(retorno)}` : "";
   return <nav aria-label="Conta" className="header-actions">
+    <AlternarTema />
     {sessao === "autenticado" ? (
       <Link href="/login" className="button ghost"><Icone nome="user" pequeno />Minha conta</Link>
     ) : <>
@@ -80,7 +82,7 @@ export default function Cabecalho() {
   const aberto = abertoEm === caminho;
   if (caminho === "/prototipo" || caminho.startsWith("/prototipo/")) return null;
   return <header className="header" data-aberto={aberto ? "true" : undefined}><div className="container header-inner">
-    <Link href="/" aria-label="UnDb — início" className="brand"><Image src="/brand/undb-logo.png" alt="" width={600} height={201} className="brand-logo" loading="eager" /></Link>
+    <Link href="/" aria-label="UnDb — início" className="brand"><Image src="/brand/undb-logo.png" alt="" width={600} height={201} className="brand-logo logo-tema-escuro" loading="eager" /><Image src="/brand/undb-logo-escuro.png" alt="" width={600} height={201} className="brand-logo logo-tema-claro" loading="eager" /></Link>
     <button type="button" className="menu-toggle" aria-expanded={aberto} aria-controls="menu-principal" aria-label={aberto ? "Fechar menu" : "Abrir menu"} onClick={() => setAbertoEm(aberto ? null : caminho)}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{aberto ? <><path d="m6 6 12 12" /><path d="m18 6-12 12" /></> : <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>}</svg>
     </button>
