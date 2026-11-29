@@ -4,7 +4,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.core import cache_catalogo
 from app.core.database import get_db
+from pydantic import TypeAdapter
 from app.schemas.avaliacao import (
     AvaliacaoAgregadaInsuficienteResponse,
     AvaliacaoAgregadaResponse,
@@ -18,6 +20,9 @@ from app.schemas.institucional import (
     TurmaInstitucionalResponse,
 )
 from app.services import institucional_service
+
+_LISTA_DISCIPLINAS = TypeAdapter(list[DisciplinaDetalheResponse])
+_LISTA_TURMAS = TypeAdapter(list[TurmaInstitucionalResponse])
 
 
 router = APIRouter(prefix="/api/disciplinas", tags=["disciplinas"])
@@ -84,8 +89,14 @@ def listar_disciplinas(
     session: Annotated[Session, Depends(get_db)],
     codigo: str | None = None,
     nome: str | None = None,
+    termo: str | None = None,
 ) -> list[DisciplinaDetalheResponse]:
-    return institucional_service.listar_disciplinas(session, codigo, nome)
+    return cache_catalogo.obter_ou_carregar(
+        ("disciplinas", codigo, nome, termo),
+        lambda: _LISTA_DISCIPLINAS.validate_python(
+            institucional_service.listar_disciplinas(session, codigo, nome, termo)
+        ),
+    )
 
 
 @router.get("/{disciplina_id}", response_model=DisciplinaDetalheResponse)
@@ -94,7 +105,12 @@ def obter_disciplina(
     session: Annotated[Session, Depends(get_db)],
 ) -> DisciplinaDetalheResponse:
     try:
-        return institucional_service.obter_disciplina(session, disciplina_id)
+        return cache_catalogo.obter_ou_carregar(
+            ("disciplina", disciplina_id),
+            lambda: DisciplinaDetalheResponse.model_validate(
+                institucional_service.obter_disciplina(session, disciplina_id)
+            ),
+        )
     except institucional_service.RecursoInstitucionalNaoEncontradoError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
 
@@ -108,6 +124,11 @@ def listar_turmas_da_disciplina(
     session: Annotated[Session, Depends(get_db)],
 ) -> list[TurmaInstitucionalResponse]:
     try:
-        return institucional_service.listar_turmas_da_disciplina(session, disciplina_id)
+        return cache_catalogo.obter_ou_carregar(
+            ("turmas", disciplina_id),
+            lambda: _LISTA_TURMAS.validate_python(
+                institucional_service.listar_turmas_da_disciplina(session, disciplina_id)
+            ),
+        )
     except institucional_service.RecursoInstitucionalNaoEncontradoError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro

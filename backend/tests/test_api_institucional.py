@@ -60,6 +60,41 @@ class ApiInstitucionalTest(unittest.TestCase):
         self.assertEqual(len(professores), 1)
         self.assertEqual(len(disciplinas), 1)
 
+    def test_busca_por_termo_unico_casa_codigo_ou_nome_com_codigo_primeiro(self) -> None:
+        for codigo, nome in (("MAT0025", "CALCULO 1"), ("CIC0004", "ALGORITMOS CIC")):
+            salvar_oferta(
+                self.db,
+                Oferta(
+                    componente_codigo=codigo,
+                    componente_nome=nome,
+                    turma_codigo="01",
+                    periodo="2026.2",
+                    docentes=(),
+                    componente_id=codigo,
+                    unidade_id="637",
+                ),
+                "CIC",
+                "DEPTO CIÊNCIAS DA COMPUTAÇÃO",
+            )
+        self.db.commit()
+
+        def listar(**filtros) -> list[str]:
+            return [d.codigo for d in institucional_service.listar_disciplinas(self.db, **filtros)]
+
+        self.assertEqual(listar(termo="cic"), ["CIC0002", "CIC0004"])
+        self.assertEqual(listar(termo="computacao"), ["CIC0002"])
+        self.assertEqual(listar(termo="calculo"), ["MAT0025"])
+        self.assertEqual(listar(termo="inexistente"), [])
+
+        # Equivale à antiga mescla: código primeiro, depois só-nome, sem repetição.
+        for termo in ("cic", "mat", "algoritmos", "0002"):
+            por_codigo = listar(codigo=termo)
+            por_nome = [c for c in listar(nome=termo) if c not in por_codigo]
+            self.assertEqual(listar(termo=termo), por_codigo + por_nome)
+
+        # codigo e nome continuam combinados por E.
+        self.assertEqual(listar(codigo="cic", nome="algoritmos"), ["CIC0004"])
+
     def test_busca_sem_resultado_retorna_lista_vazia(self) -> None:
         self.assertEqual(institucional_service.listar_professores(self.db, "inexistente"), [])
 
