@@ -1,4 +1,4 @@
-import { apiClient } from "./api-client";
+import { apiClient, type OpcoesConsulta } from "./api-client";
 import type { DisciplinaDetalhe, ProfessorDetalhe } from "../types/institucional";
 
 /** Formato exato de backend/app/schemas/institucional.py — nunca exposto fora deste arquivo. */
@@ -51,8 +51,8 @@ export async function listarProfessores(nome?: string): Promise<ProfessorDetalhe
 }
 
 /** GET /api/professores/{id} — lança ApiError com naoEncontrado=true em 404. */
-export async function obterProfessor(id: string): Promise<ProfessorDetalhe> {
-  const wire = await apiClient.request<ProfessorDetalheWire>(`/api/professores/${id}`);
+export async function obterProfessor(id: string, opcoes: OpcoesConsulta = {}): Promise<ProfessorDetalhe> {
+  const wire = await apiClient.request<ProfessorDetalheWire>(`/api/professores/${id}`, {}, opcoes);
   return paraProfessor(wire);
 }
 
