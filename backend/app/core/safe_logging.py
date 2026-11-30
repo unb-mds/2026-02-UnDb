@@ -5,6 +5,8 @@ import logging
 import re
 import time
 
+from app.domain.cliente_http import CATEGORIAS as CATEGORIAS_CLIENTE
+
 EVENTOS = frozenset(
     {
         "http.falha_interna",
@@ -64,6 +66,9 @@ class FormatoSeguro(logging.Formatter):
                     seguro.msg += f" rota={rota}"
                 if type(status) is int:
                     seguro.msg += f" status={status}"
+                cliente = getattr(record, "cliente", None)
+                if cliente in CATEGORIAS_CLIENTE:
+                    seguro.msg += f" cliente={cliente}"
         else:
             # Não é possível sanitizar com regex texto livre de bibliotecas/provedores.
             seguro.msg = "registro_tecnico detalhes_omitidos"

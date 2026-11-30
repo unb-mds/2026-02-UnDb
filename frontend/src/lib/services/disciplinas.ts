@@ -1,4 +1,4 @@
-import { apiClient } from "./api-client";
+import { apiClient, type OpcoesConsulta } from "./api-client";
 import type { AvaliacaoAgregada, ComparacaoProfessores } from "../types/avaliacao";
 import type { DisciplinaDetalhe, TurmaInstitucional } from "../types/institucional";
 
@@ -150,8 +150,8 @@ export async function buscarDisciplinas(termo: string): Promise<DisciplinaDetalh
 }
 
 /** GET /api/disciplinas/{id} — lança ApiError com naoEncontrado=true em 404. */
-export async function obterDisciplina(id: string): Promise<DisciplinaDetalhe> {
-  const wire = await apiClient.request<DisciplinaDetalheWire>(`/api/disciplinas/${id}`);
+export async function obterDisciplina(id: string, opcoes: OpcoesConsulta = {}): Promise<DisciplinaDetalhe> {
+  const wire = await apiClient.request<DisciplinaDetalheWire>(`/api/disciplinas/${id}`, {}, opcoes);
   return paraDisciplina(wire);
 }
 
