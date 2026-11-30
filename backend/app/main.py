@@ -1,6 +1,7 @@
 import logging
 from app.core.registros_acesso import RegistrosAcesso
 
+from app.domain.cliente_http import classificar_cliente
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
@@ -47,6 +48,10 @@ async def proteger_cache_privado(request, call_next):
             "metodo": request.method,
             "rota": getattr(rota, "path", "nao_encontrada"),
             "status_http": response.status_code,
+            # O SSR do frontend repassa o user agent original; só a categoria é registrada.
+            "cliente": classificar_cliente(
+                request.headers.get("x-undb-cliente") or request.headers.get("user-agent")
+            ),
         },
     )
     rotas_privadas = (
