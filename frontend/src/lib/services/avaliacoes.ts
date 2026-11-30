@@ -1,4 +1,4 @@
-import { apiClient } from "./api-client";
+import { apiClient, type OpcoesConsulta } from "./api-client";
 import { identificadorValido } from "../identificador";
 import type {
   AvaliacaoAgregada,
@@ -97,9 +97,12 @@ function paraAvaliacaoAgregada(wire: AvaliacaoAgregadaWire): AvaliacaoAgregada {
 export async function consultarAvaliacaoAgregada(
   professorId: string,
   disciplinaId: string,
+  opcoes: OpcoesConsulta = {},
 ): Promise<AvaliacaoAgregada> {
   const wire = await apiClient.request<AvaliacaoAgregadaWire>(
     `/api/professores/${professorId}/disciplinas/${disciplinaId}`,
+    {},
+    opcoes,
   );
   return paraAvaliacaoAgregada(wire);
 }

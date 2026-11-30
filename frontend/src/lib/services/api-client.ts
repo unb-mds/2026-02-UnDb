@@ -23,9 +23,14 @@ function buildQuery(params: Record<string, string | undefined>): string {
 
 type OpcoesRequisicao = Pick<RequestInit, "signal" | "cache">;
 
-async function request<T>(path: string, query: Record<string, string | undefined> = {}, opcoes: OpcoesRequisicao = {}): Promise<T> {
+/** `clienteOriginal`: user agent de quem pediu a página no SSR; o backend registra só a categoria. */
+type OpcoesConsulta = OpcoesRequisicao & { clienteOriginal?: string | null };
+
+async function request<T>(path: string, query: Record<string, string | undefined> = {}, opcoes: OpcoesConsulta = {}): Promise<T> {
   const url = `${apiBaseUrl()}${path}${buildQuery(query)}`;
-  const response = await fetch(url, { ...opcoes, credentials: "include" });
+  const { clienteOriginal, ...init } = opcoes;
+  const headers = clienteOriginal ? { "X-UnDb-Cliente": clienteOriginal.slice(0, 512) } : undefined;
+  const response = await fetch(url, { ...init, credentials: "include", ...(headers ? { headers } : {}) });
 
   if (!response.ok) {
     const detalhe = await response.json().catch(() => null);
@@ -65,6 +70,7 @@ async function patch<TResponse>(path: string, opcoes: OpcoesRequisicao = {}): Pr
   return post<TResponse, undefined>(path, undefined, opcoes, "PATCH");
 }
 
+export type { OpcoesConsulta };
 export const apiClient = { post, request, patch };
 
 function mensagemErro(detalhe: unknown): string {
