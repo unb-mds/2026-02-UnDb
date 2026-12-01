@@ -5,7 +5,7 @@ import type {
   EstadoComentario,
 } from "../types/comentario";
 import { ESTADOS_COMENTARIO } from "../types/comentario";
-import { apiClient } from "./api-client";
+import { apiClient, type OpcoesConsulta } from "./api-client";
 
 const registro = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor);
@@ -26,6 +26,7 @@ export async function listarComentariosPublicados(
   professorId: string,
   disciplinaId: string,
   signal?: AbortSignal,
+  opcoes: OpcoesConsulta = {},
 ): Promise<ComentarioPublico[]> {
   if (!identificadorValido(professorId) || !identificadorValido(disciplinaId)) {
     throw new Error("Identificadores inválidos para consulta de comentários.");
@@ -34,7 +35,7 @@ export async function listarComentariosPublicados(
   const resposta = await apiClient.request<unknown>(
     `/api/professores/${professorId}/disciplinas/${disciplinaId}/comentarios`,
     {},
-    { signal },
+    { ...opcoes, signal: signal ?? opcoes.signal },
   );
 
   if (!Array.isArray(resposta) || !resposta.every(comentarioPublico)) {
