@@ -1122,3 +1122,79 @@ reexibi-los por uma resposta anterior. Isso aplica a autorização já existente
 sem criar novo papel, campo público ou prazo de guarda. Conferência hospedada
 e aceite final continuam para #168. Matriz/evidências em
 [privacidade das APIs](estudos/privacidade-apis-265-revisao-final.md).
+
+### Proposta RF28 — Pendências de avaliação na conta (01/12/2026)
+
+Fonte: pedido de Nicolas nesta conversa, em 01/12/2026, para transformar em requisito
+as "pendências na conta", permitindo importar o histórico do SIGAA de forma totalmente
+opcional, sem associar matrícula ou CPF, e guardar na conta a lista resultante.
+Motivação já registrada: a P2 é quem alimenta a base (seção 3) e Cobertura é a métrica
+mais crítica (seção 10). Referência observada: o TambureteiUnB (G9) importa o histórico,
+mantém a lista do aluno no navegador e guarda no servidor só amostras sem `usuario_id`.
+**Estado: proposto.** Não validado pelo time nem pelo PO; release não atribuída.
+Depende da alteração do RNF01 proposta abaixo.
+
+- **[RF28] Pendências de avaliação — proposto:** a pessoa autenticada pode, por escolha
+  própria, manter na conta uma lista de disciplinas que declara ter cursado, indicando
+  opcionalmente o professor. A lista pode ser preenchida manualmente ou pela importação
+  opcional do histórico do SIGAA. "Minha conta" lista como pendência cada item ainda sem
+  avaliação da pessoa para aquele professor e disciplina (RF03), com acesso direto ao
+  registro de avaliação (RF14) quando houver professor indicado. A pessoa pode remover um
+  item ou a lista inteira e revogar o consentimento a qualquer momento. A lista é visível
+  só para a própria pessoa e não entra em agregado, ordenação, destaque ou contagem pública.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC28-01 | Sem consentimento específico, separado do cadastro e dos termos gerais, nenhum item é gravado e "Minha conta" mantém só o RF27. Recusar não restringe nenhuma outra função | Pedido de 01/12; LGPD, consentimento |
+| AC28-02 | Cada item gravado contém somente disciplina e, opcionalmente, professor. Não são gravados matrícula, CPF, IRA, MP, menção, frequência, situação, curso, semestre ou turma | Pedido de 01/12; RNF01 proposto |
+| AC28-03 | Na importação, o documento do histórico e os dados fora do AC28-02 não são enviados ao servidor. Nome, documentos, CPF, data de nascimento e matrícula são descartados na leitura. Os demais dados acadêmicos (IRA, MP, menções, frequência, semestre, turma, situação, carga horária e pendências do currículo) não são gravados no servidor pelo RF28; podem ficar no próprio dispositivo, se a pessoa escolher, e ser apagados por ela a qualquer momento. No RF28, semestre, turma e situação servem só para a pré-seleção do AC28-09 e para desambiguar o professor | Minimização; pedido de 01/12 de preservar funcionalidades futuras para o próprio aluno |
+| AC28-04 | Antes de gravar, a pessoa escolhe o que importar: marca ou desmarca cada item, marca ou desmarca grupos inteiros por situação e pode editar disciplina e professor de cada item. Só os itens marcados são gravados | Pedido de 01/12; minimização; correção pelo titular |
+| AC28-05 | A pendência deixa de aparecer quando existe avaliação ativa da pessoa para o par e volta a aparecer se essa avaliação for excluída enquanto o item existir | RF03 |
+| AC28-06 | Declarar ou importar não libera nem bloqueia avaliação e não é verificação de que a pessoa cursou | Seção 11, nota de verificação |
+| AC28-07 | Moderação, atendimento e demais papéis não veem a lista de outra pessoa por nenhuma interface ou endpoint | RNF01 |
+| AC28-08 | Revogar o consentimento ou excluir a conta remove a lista; o pedido de acesso do titular (RF25) a inclui | #266 Bloco 5; RF25 |
+| AC28-09 | Pré-seleção proposta: aprovado, reprovado por média, por falta ou por média e falta e matriculado vêm marcados; trancado vem desmarcado; cancelado, dispensado, cumprido por aproveitamento, ENADE e componentes sem professor não são listados. Componentes em que a pessoa não foi aluna de turma, como monitoria, vêm desmarcados. Disciplina com mais de um professor gera um item por professor, cada um com sua própria marcação | Pedido de 01/12; histórico de exemplo |
+| AC28-10 | Professor do documento sem correspondência única no catálogo, conforme as regras de identidade docente (RF23), vira item sem professor, que a pessoa pode completar. A importação não cria nem altera cadastro docente | RF23 |
+
+#### Proposta de alteração do RNF01 e do RF01
+
+O anonimato do produto é a não exposição pública de quem avaliou (primeira parte do
+RNF01 e RNF02). A conta já guarda nome e e-mail institucional, portanto a lista do RF28
+não aumenta a identificabilidade. A alteração trata de minimização: limitar o dado
+guardado ao necessário para a finalidade.
+
+| Item | Texto vigente | Texto proposto |
+|---|---|---|
+| RNF01, 2ª frase | O sistema não deve armazenar matrícula, CPF ou histórico acadêmico. | O servidor não deve armazenar matrícula, CPF nem os demais dados pessoais do documento do histórico (nome, documento de identidade, data de nascimento). Dados acadêmicos, como disciplinas cursadas, IRA e menções, só podem ser armazenados no servidor para uma finalidade definida em requisito próprio, com consentimento específico e revogável; o RF28 é o primeiro caso. |
+| RF01, última frase | Não devem ser solicitados matrícula, CPF ou histórico acadêmico. | Não devem ser solicitados no cadastro matrícula, CPF ou histórico acadêmico. A importação opcional do histórico ocorre depois do cadastro, nos limites do RF28. |
+
+Conflito a resolver: a decisão de acesso de 09/09/2026, validada pelo grupo, registra
+que "matrícula, CPF e histórico acadêmico não são coletados". A própria decisão prevê
+reavaliação na validação da release, com correções para a R2. A alteração acima só vale
+depois dessa revalidação pelo time; até lá, o RF28 não pode ser implementado.
+
+Pendências do RF28:
+
+| Pendência | Bloqueia | Quem decide |
+|---|---|---|
+| Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01 | Todo o RF28 | Time/PO |
+| Remoção imediata ou pela janela de sete dias da #266 ao remover item ou revogar | AC28-08 | PO |
+| Pré-seleção por situação (AC28-09), em especial trancado e matriculado | AC28-09 | PO |
+| Viabilidade de ler o histórico no dispositivo com variações de layout. Um exemplo real de 01/12/2026 tem camada de texto e traz, em cada linha, código, nome, professor(es), turma e situação, sem depender de turmas passadas na base | Importação (AC28-03, AC28-09) | Estudo técnico do time |
+| Release de destino | Rastreabilidade e planejamento | PO |
+| Texto do consentimento e menção na política de privacidade, termos (RF26) e [transparência](transparencia.md) | Publicação | Time |
+
+Fora deste RF: fluxograma do curso, montagem de grade e verificação de autenticidade
+do histórico junto ao SIGAA, que são propostas separadas. O rodapé do histórico indica
+uma página pública de verificação que exige matrícula, data de emissão e código; usá-la
+conflita com a minimização deste RF e precisa de decisão própria.
+
+Expansão prevista, sem requisito ainda: funcionalidades para o próprio aluno a partir
+do histórico, como acompanhamento e simulação de IRA. Elas podem usar os dados guardados
+no dispositivo (AC28-03) ou, pelo RNF01 proposto, ser guardadas no servidor para acesso
+em vários dispositivos, sem nova alteração do RNF01. Nesse caso, cada funcionalidade
+precisa de requisito com finalidade definida e consentimento próprio, porque o
+consentimento do RF28 cobre só as pendências de avaliação. Referência observada: o
+NoFluxo UnB guarda no servidor, ligado ao usuário, o fluxograma extraído do histórico. Derivados a revisar após
+validação: `specs.md` (regra sobre matrícula, CPF, IRA e histórico),
+`docs/transparencia.md` e a restrição permanente equivalente no `CLAUDE.md`.
