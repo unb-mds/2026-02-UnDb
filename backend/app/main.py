@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 
+from app.core import cache_publico
 from app.core.config import CORS_ORIGINS
 from app.core.http_errors import erro_interno_seguro, validacao_segura
 from app.core.http_errors import abuso_excedido_seguro, limitador_indisponivel_seguro
@@ -41,6 +42,9 @@ app.include_router(solicitacoes_titulares.router)
 @app.middleware("http")
 async def proteger_cache_privado(request, call_next):
     response = await call_next(request)
+    if request.method not in ("GET", "HEAD", "OPTIONS") and response.status_code < 400:
+        # Avaliação, comentário ou moderação nova: a leitura pública não pode ficar velha.
+        cache_publico.limpar()
     rota = request.scope.get("route")
     http_logger.info(
         "http.resposta",

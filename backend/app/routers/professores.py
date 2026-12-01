@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.core import cache_catalogo
+from app.core import cache_catalogo, cache_publico
 from app.core.database import get_db
 from pydantic import TypeAdapter
 from app.schemas.avaliacao import (
@@ -23,6 +23,7 @@ from app.services import institucional_service
 
 _LISTA_PROFESSORES = TypeAdapter(list[ProfessorDetalheResponse])
 _LISTA_DISCIPLINAS = TypeAdapter(list[DisciplinaDetalheResponse])
+_LISTA_COMENTARIOS = TypeAdapter(list[ComentarioPublicoResponse])
 
 
 router = APIRouter(prefix="/api/professores", tags=["professores"])
@@ -86,10 +87,11 @@ def consultar_avaliacoes_professor_disciplina(
     session: Annotated[Session, Depends(get_db)],
 ) -> AvaliacaoAgregadaResponse:
     try:
-        consulta = avaliacao_service.consultar_agregado(
-            session,
-            professor_id,
-            disciplina_id,
+        return cache_publico.obter_ou_carregar(
+            ("agregado", professor_id, disciplina_id),
+            lambda: _agregado_para_resposta(
+                avaliacao_service.consultar_agregado(session, professor_id, disciplina_id)
+            ),
         )
     except avaliacao_service.RecursoNaoEncontradoError as erro:
         raise HTTPException(
@@ -97,6 +99,10 @@ def consultar_avaliacoes_professor_disciplina(
             detail=str(erro),
         ) from erro
 
+
+def _agregado_para_resposta(
+    consulta: avaliacao_service.ConsultaAgregada,
+) -> AvaliacaoAgregadaResponse:
     if consulta.criterios is None:
         return AvaliacaoAgregadaInsuficienteResponse(
             professor_id=consulta.professor_id,
@@ -134,7 +140,13 @@ def listar_comentarios_publicados(
 ) -> list[ComentarioPublicoResponse]:
     """Lista comentarios publicados (visitante, sem necessidade de sessao)."""
     try:
-        return comentario_svc.listar_publicados(session, professor_id, disciplina_id)
+        return cache_publico.obter_ou_carregar(
+            ("comentarios_publicados", professor_id, disciplina_id),
+            lambda: _LISTA_COMENTARIOS.validate_python(
+                comentario_svc.listar_publicados(session, professor_id, disciplina_id),
+                from_attributes=True,
+            ),
+        )
     except comentario_svc.RecursoNaoEncontradoError as erro:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

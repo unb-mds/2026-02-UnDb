@@ -162,10 +162,10 @@ export async function listarTurmasDaDisciplina(id: string): Promise<TurmaInstitu
 }
 
 /** GET /api/disciplinas/{id}/professores — comparação agregada ordenada por recomendação. */
-export async function compararProfessoresDaDisciplina(id: string): Promise<ComparacaoProfessores> {
+export async function compararProfessoresDaDisciplina(id: string, opcoes: OpcoesConsulta = {}): Promise<ComparacaoProfessores> {
   const wire = await apiClient.request<ComparacaoProfessoresWire>(`/api/disciplinas/${id}/professores`, {
     ordenar_por: "recomendacao",
-  });
+  }, opcoes);
   return {
     disciplina: {
       id: wire.disciplina.id,

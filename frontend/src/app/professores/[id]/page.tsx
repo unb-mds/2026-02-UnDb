@@ -1,5 +1,5 @@
 import { metadadosPagina } from "@/lib/seo";
-import { professorPublico } from "@/lib/consultas-publicas";
+import { clienteOriginal, professorPublico } from "@/lib/consultas-publicas";
 import { nomeUnidade } from "@/lib/unidade";
 import { lerContextoBusca, urlBusca, type ParametrosBusca } from "@/lib/contexto-busca";
 import Link from "next/link";
@@ -30,7 +30,7 @@ export default async function DetalheProfessorPage({
   // Consultar primeiro o professor mantém o 404 institucional antes das
   // consultas de disciplinas vinculadas.
   const professor = await professorPublico(id);
-  const disciplinas = await listarDisciplinasDoProfessor(id);
+  const disciplinas = await listarDisciplinasDoProfessor(id, await clienteOriginal());
 
   return (
     <main className="container flex flex-1 flex-col gap-4 py-5 sm:gap-6 sm:py-12">
