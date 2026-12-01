@@ -1,5 +1,5 @@
 import { metadadosPagina } from "@/lib/seo";
-import { avaliacaoPublica } from "@/lib/consultas-publicas";
+import { avaliacaoPublica, clienteOriginal } from "@/lib/consultas-publicas";
 import { nomeUnidade } from "@/lib/unidade";
 import { comContextoBusca, lerContextoBusca, urlBusca, type ParametrosBusca } from "@/lib/contexto-busca";
 import Link from "next/link";
@@ -35,9 +35,10 @@ export default async function AvaliacaoAgregadaPage({
 
   const avaliacao = await avaliacaoPublica(id, disciplinaId);
 
+  const cliente = await clienteOriginal();
   const [comentarios, comparacao] = await Promise.all([
-    listarComentariosPublicados(id, disciplinaId).catch(() => null),
-    compararProfessoresDaDisciplina(disciplinaId).catch(() => null),
+    listarComentariosPublicados(id, disciplinaId, undefined, cliente).catch(() => null),
+    compararProfessoresDaDisciplina(disciplinaId, cliente).catch(() => null),
   ]);
 
   const outrosProfessores = comparacao

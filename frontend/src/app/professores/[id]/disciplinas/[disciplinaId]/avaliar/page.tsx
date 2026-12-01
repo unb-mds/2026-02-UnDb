@@ -1,3 +1,4 @@
+import { clienteOriginal } from "@/lib/consultas-publicas";
 import { nomeUnidade } from "@/lib/unidade";
 import { comContextoBusca, lerContextoBusca, urlBusca, type ParametrosBusca } from "@/lib/contexto-busca";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export default async function AvaliarPage({ params, searchParams }: {
   if (!identificadorValido(id) || !identificadorValido(disciplinaId)) notFound();
   const consultaHref = comContextoBusca(`/professores/${id}/disciplinas/${disciplinaId}`, contexto);
   const retornoHref = comContextoBusca(caminhoAvaliacao(id, disciplinaId), contexto);
-  const avaliacao = await consultarAvaliacaoAgregada(id, disciplinaId).catch((erro) => {
+  const avaliacao = await consultarAvaliacaoAgregada(id, disciplinaId, await clienteOriginal()).catch((erro) => {
     if (erro instanceof ApiError && erro.naoEncontrado) notFound();
     return null;
   });
