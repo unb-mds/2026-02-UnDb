@@ -1122,3 +1122,53 @@ reexibi-los por uma resposta anterior. Isso aplica a autorização já existente
 sem criar novo papel, campo público ou prazo de guarda. Conferência hospedada
 e aceite final continuam para #168. Matriz/evidências em
 [privacidade das APIs](estudos/privacidade-apis-265-revisao-final.md).
+
+### Proposta RF28 — Pendências de avaliação na conta (01/12/2026)
+
+Fonte: pedido de Nicolas nesta conversa, em 01/12/2026, para transformar em requisito
+as "pendências na conta", com a escolha de guardar no servidor, por adesão voluntária,
+as disciplinas que a pessoa declara ter cursado. Motivação já registrada: a P2 é quem
+alimenta a base (seção 3) e Cobertura é a métrica mais crítica (seção 10).
+**Estado: proposto.** Não validado pelo time nem pelo PO; release não atribuída.
+
+- **[RF28] Pendências de avaliação — proposto:** a pessoa autenticada pode, por escolha
+  própria, declarar na conta disciplinas que cursou, indicando opcionalmente o professor.
+  "Minha conta" lista como pendência cada declaração ainda sem avaliação da pessoa para
+  aquele professor e disciplina (RF03), com acesso direto ao registro de avaliação (RF14)
+  quando houver professor indicado. A pessoa pode remover um item ou a lista inteira a
+  qualquer momento. As declarações são visíveis só para a própria pessoa e não entram em
+  agregado, ordenação, destaque ou contagem pública.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC28-01 | Sem adesão, nenhuma declaração é gravada e "Minha conta" mantém só o RF27 | Escolha de 01/12 |
+| AC28-02 | A declaração aceita somente disciplina e, opcionalmente, professor; não pede nem aceita nota, menção, IRA, semestre, turma, matrícula ou documento | RNF01; minimização |
+| AC28-03 | A pendência deixa de aparecer quando existe avaliação ativa da pessoa para o par e volta a aparecer se essa avaliação for excluída enquanto a declaração existir | RF03 |
+| AC28-04 | Declarar não libera nem bloqueia avaliação: avaliar continua possível sem declaração e a declaração não é verificação de que a pessoa cursou | Seção 11, nota de verificação |
+| AC28-05 | Moderação, atendimento e demais papéis não veem as declarações de outra pessoa por nenhuma interface ou endpoint | RNF01; RF27 |
+| AC28-06 | A exclusão de conta remove as declarações; o pedido de acesso do titular (RF25) as inclui | #266 Bloco 5; RF25 |
+
+**Conflito exposto, não resolvido aqui.** RF01, RNF01 e a decisão de acesso de 09/09/2026
+dizem que o histórico acadêmico não é coletado nem armazenado. Há duas leituras possíveis:
+
+1. **Uma lista autodeclarada mínima (AC28-02) não é histórico acadêmico.** O RF28 é
+   compatível, mas essa interpretação precisa ser registrada de forma explícita na seção 7.
+2. **A lista é histórico acadêmico.** O RF28 exige alterar o RNF01 e a decisão de 09/09.
+   Essa decisão prevê reavaliação na validação da release, com correções para a R2.
+
+Quem decide: o time, com o PO, na validação. Enquanto não houver decisão, o RF28 não pode
+ser implementado.
+
+Pendências do RF28:
+
+| Pendência | Bloqueia | Quem decide |
+|---|---|---|
+| Leitura 1 ou 2 do conflito acima | Todo o RF28 | Time/PO |
+| Remoção imediata ou pela janela de sete dias da #266 ao retirar item ou adesão | AC28-01, AC28-06 | PO |
+| Release de destino | Rastreabilidade e planejamento | PO |
+| Menção na política de privacidade, termos (RF26) e [transparência](transparencia.md) | Publicação | Time |
+
+Fora deste RF: importar o histórico do SIGAA para preencher a lista e o fluxograma do
+curso, que são propostas separadas. Derivados a revisar após validação: `specs.md`
+(que repete a restrição na regra sobre matrícula, CPF, IRA e histórico), `docs/transparencia.md` e a restrição permanente
+equivalente no `CLAUDE.md`.
