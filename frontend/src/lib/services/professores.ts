@@ -57,7 +57,7 @@ export async function obterProfessor(id: string, opcoes: OpcoesConsulta = {}): P
 }
 
 /** GET /api/professores/{id}/disciplinas — base da comparação entre professores (RF12). */
-export async function listarDisciplinasDoProfessor(id: string): Promise<DisciplinaDetalhe[]> {
-  const wire = await apiClient.request<DisciplinaDetalheWire[]>(`/api/professores/${id}/disciplinas`);
+export async function listarDisciplinasDoProfessor(id: string, opcoes: OpcoesConsulta = {}): Promise<DisciplinaDetalhe[]> {
+  const wire = await apiClient.request<DisciplinaDetalheWire[]>(`/api/professores/${id}/disciplinas`, {}, opcoes);
   return wire.map(paraDisciplina);
 }

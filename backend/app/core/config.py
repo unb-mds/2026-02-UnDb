@@ -13,6 +13,7 @@ PORT = config("PORT", default=10000, cast=int)
 DATABASE_URL = config("DATABASE_URL")
 # Segundos de cache das leituras de catálogo (disciplinas/professores/turmas); 0 desativa.
 CATALOGO_CACHE_TTL = config("CATALOGO_CACHE_TTL", default=600, cast=int)
+PUBLICO_CACHE_TTL = config("PUBLICO_CACHE_TTL", default=300, cast=int)
 MIGRATION_DATABASE_URL = config("MIGRATION_DATABASE_URL", default=DATABASE_URL)
 CORS_ORIGINS = config("CORS_ORIGINS", default="http://localhost:3000", cast=Csv())
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="console")
