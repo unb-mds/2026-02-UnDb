@@ -12,6 +12,7 @@ os.environ.setdefault(
 )
 os.environ.setdefault("SECRET_KEY", "teste-local")
 
+from app.core import cache_publico
 from app.main import app
 from app.core.database import get_db
 from app.repositories.avaliacao_repository import listar_por_professor_e_disciplina
@@ -247,6 +248,8 @@ class ConsultaAgregadaContratoTest(unittest.TestCase):
                         item.didatica = i + 1
                         item.recomenda = i % 2 == 0
                     repository.listar_por_professor_e_disciplina.return_value = itens
+                    # O repositório muda entre subtestes sem passar por uma escrita HTTP.
+                    cache_publico.limpar()
                     resposta = asyncio.run(consultar())
                     self.assertEqual(resposta["total_avaliacoes"], total)
                     self.assertEqual(resposta["dados_suficientes"], total >= 3)

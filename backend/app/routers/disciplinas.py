@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.core import cache_catalogo
+from app.core import cache_catalogo, cache_publico
 from app.core.database import get_db
 from pydantic import TypeAdapter
 from app.schemas.avaliacao import (
@@ -40,10 +40,15 @@ def comparar_professores_da_disciplina(
     ordenar_por: Annotated[Literal["recomendacao"], Query(...)],
 ) -> ComparacaoProfessoresResponse:
     try:
-        comparacao = avaliacao_service.comparar_professores(
-            session,
-            disciplina_id,
-            ordenar_por=ordenar_por,
+        return cache_publico.obter_ou_carregar(
+            ("comparacao", disciplina_id, ordenar_por),
+            lambda: _comparacao_para_resposta(
+                avaliacao_service.comparar_professores(
+                    session,
+                    disciplina_id,
+                    ordenar_por=ordenar_por,
+                )
+            ),
         )
     except avaliacao_service.RecursoNaoEncontradoError as erro:
         raise HTTPException(
@@ -51,6 +56,8 @@ def comparar_professores_da_disciplina(
             detail=str(erro),
         ) from erro
 
+
+def _comparacao_para_resposta(comparacao) -> ComparacaoProfessoresResponse:
     return ComparacaoProfessoresResponse(
         disciplina=comparacao.disciplina,
         professores=[_para_resposta(resultado) for resultado in comparacao.professores],

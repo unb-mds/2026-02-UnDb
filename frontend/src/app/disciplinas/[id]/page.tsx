@@ -1,5 +1,5 @@
 import { metadadosPagina } from "@/lib/seo";
-import { disciplinaPublica } from "@/lib/consultas-publicas";
+import { clienteOriginal, disciplinaPublica } from "@/lib/consultas-publicas";
 import { nomeUnidade } from "@/lib/unidade";
 import { lerContextoBusca, urlBusca, type ParametrosBusca } from "@/lib/contexto-busca";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export default async function DetalheDisciplinaPage({
   const disciplina = await disciplinaPublica(id);
   const [turmas, comparacao] = await Promise.all([
     listarTurmasDaDisciplina(id),
-    compararProfessoresDaDisciplina(id),
+    compararProfessoresDaDisciplina(id, await clienteOriginal()),
   ]);
 
   return (

@@ -15,7 +15,7 @@ function tratarErro(erro: unknown): never {
 // cache do React é por renderização: metadados e página compartilham a consulta,
 // sem cache compartilhado de sessão ou de respostas de estudantes.
 // Repassa o user agent de quem pediu a página; o backend registra só a categoria (#300).
-async function clienteOriginal() {
+export async function clienteOriginal() {
   return { clienteOriginal: (await headers()).get("user-agent") };
 }
 export const professorPublico = cache(async (id: string) => {
