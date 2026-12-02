@@ -1,14 +1,14 @@
 # Ata — revalidação da decisão de 09/09 e alterações do RNF01 e do RF01 (#308)
 
-> **Aprovação relatada.** Nicolas informou em 02/12/2026 que o time aprovou os dois textos.
-> Data da reunião, presentes e eventuais ajustes não foram informados; os campos `______`
-> podem ser completados pela equipe.
+> **Aprovação relatada.** Nicolas informou em 02/12/2026 que o time aprovou os dois textos
+> na reunião da tarde, por WhatsApp. Presentes, horário e eventuais ajustes não foram
+> informados; os campos `______` podem ser completados pela equipe.
 
 | Campo | Informação |
 | --- | --- |
-| Data | ______ |
-| Horário/duração | ______ |
-| Local ou plataforma | ______ |
+| Data | 02/12/2026 (quarta-feira), à tarde |
+| Horário/duração | Não informados |
+| Local ou plataforma | WhatsApp (reunião por mensagens) |
 | Objetivo | Aprovar, ajustar ou recusar o texto proposto do RNF01 e do RF01, que desbloqueia o RF28 |
 | Issue | [#308](https://github.com/unb-mds/2026-02-UnDb/issues/308) |
 
@@ -58,7 +58,7 @@ ______
 
 ## Decisão
 
-Fonte: relato de Nicolas em 02/12/2026. Não há registro individual de votos.
+Fonte: relato de Nicolas sobre a reunião de 02/12/2026 por WhatsApp. Não há registro individual de votos.
 
 | Item | Aprovado | Ajustado | Recusado | Observação |
 | --- | --- | --- | --- | --- |

@@ -720,7 +720,7 @@ e as validações pendentes daquela candidata.
 | **Amplitude** | % de consultas a disciplinas fora do curso do próprio aluno |
 
 Cobertura é a mais crítica: plataforma de avaliação sem massa de dados não responde nada.
-O valor de N será definido após o primeiro semestre de uso. Amplitude mede especificamente
+N = 3, igual ao mínimo do RNF02 (decisão do PO em 02/12/2026, #309). Amplitude mede especificamente
 se o caso de módulo livre (RF07) está sendo atendido.
 
 ---
@@ -858,7 +858,7 @@ SQLAlchemy síncrono, Alembic, PostgreSQL e driver `psycopg2`.
 | Decisão | Bloqueia | Responsável |
 |---|---|---|
 | Estratégia de execução/deploy do frontend Next.js (servidor vs export estático) | Configuração definitiva de execução (#36); não bloqueia o scaffold local #29 | Time |
-| Valor de N da métrica de cobertura | Apenas a métrica; mínimo de exibição já definido separadamente | PO |
+| ~~Valor de N da métrica de cobertura~~ Decidido em 02/12/2026 (#309): N = 3 | — | PO |
 | Execução e operação da coleta em todas as unidades | RF17–RF19; escopo de graduação definido abaixo | Time |
 
 ### Escopo de cobertura definido na validação da Release 1
@@ -1138,11 +1138,11 @@ opcional, sem associar matrícula ou CPF, e guardar na conta a lista resultante.
 Motivação já registrada: a P2 é quem alimenta a base (seção 3) e Cobertura é a métrica
 mais crítica (seção 10). Referência observada: o TambureteiUnB (G9) importa o histórico,
 mantém a lista do aluno no navegador e guarda no servidor só amostras sem `usuario_id`.
-**Estado: proposto.** Release não atribuída. Alterações do RNF01 e do RF01 aprovadas
-pelo time na #308 (relato de Nicolas em 02/12/2026); o RF28 em si continua não validado
-(pendências abaixo).
+**Estado: validado pelo time na reunião de 02/12/2026, à tarde, por WhatsApp (presentes não informados).** Release 3 (decisão do PO em
+02/12/2026, #309). Alterações do RNF01 e do RF01 aprovadas pelo time na #308. Pendências do
+PO fechadas abaixo; ainda faltam as pendências técnicas e de texto listadas.
 
-- **[RF28] Pendências de avaliação — proposto:** a pessoa autenticada pode, por escolha
+- **[RF28] Pendências de avaliação — validado:** a pessoa autenticada pode, por escolha
   própria, manter na conta uma lista de disciplinas que declara ter cursado, indicando
   opcionalmente o professor. A lista pode ser preenchida manualmente ou pela importação
   opcional do histórico do SIGAA. "Minha conta" lista como pendência cada item ainda sem
@@ -1160,7 +1160,7 @@ pelo time na #308 (relato de Nicolas em 02/12/2026); o RF28 em si continua não 
 | AC28-05 | A pendência deixa de aparecer quando existe avaliação ativa da pessoa para o par e volta a aparecer se essa avaliação for excluída enquanto o item existir | RF03 |
 | AC28-06 | Declarar ou importar não libera nem bloqueia avaliação e não é verificação de que a pessoa cursou | Seção 11, nota de verificação |
 | AC28-07 | Moderação, atendimento e demais papéis não veem a lista de outra pessoa por nenhuma interface ou endpoint | RNF01 |
-| AC28-08 | Revogar o consentimento ou excluir a conta remove a lista; o pedido de acesso do titular (RF25) a inclui | #266 Bloco 5; RF25 |
+| AC28-08 | Remover um item, revogar o consentimento ou excluir a conta apaga os dados na hora, sem janela de sete dias (decisão do PO em 02/12/2026); o pedido de acesso do titular (RF25) a inclui | #266 Bloco 5; RF25 |
 | AC28-09 | Pré-seleção proposta: aprovado, reprovado por média, por falta ou por média e falta e matriculado vêm marcados; trancado vem desmarcado; cancelado, dispensado, cumprido por aproveitamento, ENADE e componentes sem professor não são listados. Componentes em que a pessoa não foi aluna de turma, como monitoria, vêm desmarcados. Disciplina com mais de um professor gera um item por professor, cada um com sua própria marcação | Pedido de 01/12; histórico de exemplo |
 | AC28-10 | Professor do documento sem correspondência única no catálogo, conforme as regras de identidade docente (RF23), vira item sem professor, que a pessoa pode completar. A importação não cria nem altera cadastro docente | RF23 |
 
@@ -1187,11 +1187,11 @@ Pendências do RF28:
 
 | Pendência | Bloqueia | Quem decide |
 |---|---|---|
-| Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01 (#308; aprovado pelo time, ver ata) | Todo o RF28 | Time/PO |
-| Remoção imediata ou pela janela de sete dias da #266 ao remover item ou revogar | AC28-08 | PO |
-| Pré-seleção por situação (AC28-09), em especial trancado e matriculado | AC28-09 | PO |
+| ~~Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01~~ Aprovado pelo time em 02/12/2026 (#308, ver ata) | — | Time/PO |
+| ~~Remoção imediata ou pela janela de sete dias da #266~~ Decidido em 02/12/2026 (#309): remoção imediata | — | PO |
+| ~~Pré-seleção por situação~~ Decidido em 02/12/2026 (#309): matriculado vem marcado e trancado desmarcado, como no AC28-09 | — | PO |
 | Viabilidade de ler o histórico no dispositivo com variações de layout. Um exemplo real de 01/12/2026 tem camada de texto e traz, em cada linha, código, nome, professor(es), turma e situação, sem depender de turmas passadas na base | Importação (AC28-03, AC28-09) | Estudo técnico do time |
-| Release de destino | Rastreabilidade e planejamento | PO |
+| ~~Release de destino~~ Decidido em 02/12/2026 (#309): Release 3 | — | PO |
 | Texto do consentimento e menção na política de privacidade, termos (RF26) e [transparência](transparencia.md) | Publicação | Time |
 
 Fora deste RF: fluxograma do curso, montagem de grade e verificação de autenticidade
@@ -1215,15 +1215,16 @@ Fonte: pedido de Nicolas nesta conversa, em 01/12/2026, depois de o time conside
 interessantes as ideias de expansão. A proposta parte da ferramenta CalculaIRA, de
 autoria do próprio Nicolas (https://nicolaszanin06.github.io/calcula_ira/), que importa o
 histórico em PDF no navegador, calcula o IRA, simula menções e guarda os dados só no
-navegador. **Estado: proposto.** Não validado pelo time nem pelo PO; release não
-atribuída. Não depende da alteração do RNF01 proposta no RF28, porque nada é gravado no
+navegador. **Estado: validado pelo time na reunião de 02/12/2026, à tarde, por WhatsApp (presentes não informados).**
+Release 4 (decisão do PO em 02/12/2026, #309). Não depende da alteração do RNF01 proposta no RF28, porque nada é gravado no
 servidor. Realiza a "Expansão prevista" do RF28.
 
-- **[RF29] Planejamento de IRA — proposto:** a pessoa pode, no próprio dispositivo,
+- **[RF29] Planejamento de IRA — validado:** a pessoa pode, no próprio dispositivo,
   importar o histórico do SIGAA ou digitar suas disciplinas e ver o IRA atual, a evolução
   por semestre e o impacto de cada disciplina. Pode também simular menções nas disciplinas
   em andamento, ver o IRA projetado e calcular a média de menções necessária para uma meta
-  de IRA. O cálculo segue a Resolução CEG nº 0001/2020: IRA é a soma de menção × créditos
+  de IRA. Mostra ainda as horas integralizadas por tipo de componente, para a pessoa
+  comparar com o currículo no SIGAA. O cálculo segue a Resolução CEG nº 0001/2020: IRA é a soma de menção × créditos
   × peso do semestre dividida pela soma de créditos × peso do semestre, com peso igual ao
   menor valor entre o semestre cursado e 6 e menções SS = 5, MS = 4, MM = 3, MI = 2,
   II = 1 e SR = 0. Ficam fora do cálculo monitoria, CC, TR, TJ e disciplinas em andamento.
@@ -1240,6 +1241,8 @@ servidor. Realiza a "Expansão prevista" do RF28.
 | AC29-07 | IRA, menções e demais dados do histórico não entram em agregado, ordenação, destaque ou contagem de avaliações e não são cruzados com avaliações enviadas. Não há comparação com outras pessoas, ranking nem percentil | Restrições permanentes do produto; RNF01 |
 | AC29-08 | Mobile e acessibilidade seguem o RNF08: sem rolagem horizontal em 320 px, uso por teclado, contraste e informação nunca só por cor | RNF08 |
 | AC29-09 | Importar o histórico uma vez alimenta o RF28 e o RF29 sem pedir o arquivo de novo, sem gravar no servidor nada além do que o AC28-02 permite | RF28 |
+| AC29-10 | A ferramenta exige conta autenticada (decisão do PO em 02/12/2026). O IRA vem junto do histórico, que a pessoa importa depois do cadastro. A conta só libera o acesso: nenhum dado acadêmico é enviado ao servidor | Decisão do PO de 02/12/2026; AC29-01 |
+| AC29-11 | A integralização soma as horas cursadas com aprovação por tipo de componente, a partir do histórico importado, e é mostrada como conferência a ser comparada com o currículo no SIGAA. O sistema não afirma integralização nem formatura | Decisão do PO de 02/12/2026; AC36-03 |
 
 Fora deste RF:
 
@@ -1252,12 +1255,12 @@ Pendências do RF29:
 
 | Pendência | Bloqueia | Quem decide |
 |---|---|---|
-| Cabe no escopo do produto? O objetivo atual é avaliar disciplinas e professores. A hipótese de que a ferramenta atrai e retém quem depois avalia não tem evidência na pesquisa com usuários (seção 3) | Todo o RF29 | PO |
+| ~~Cabe no escopo do produto?~~ Decidido em 02/12/2026 (#309): sim. A disciplina e a Release 2 foram concluídas e o produto passa a ser do time, sem o limite de escopo da disciplina. A hipótese de que a ferramenta atrai e retém quem avalia segue sem evidência na pesquisa (seção 3) | — | PO |
 | Conferir a fórmula, a definição de créditos e a lista de componentes excluídos diretamente na Resolução CEG nº 0001/2020; a descrição acima vem da página do CalculaIRA, não do texto da resolução | AC29-05 | Estudo técnico do time |
-| Integralização do curso: depende das horas exigidas do currículo, que o UnDb não guarda. Entra agora com horas informadas pela pessoa ou fica para depois | Escopo da primeira entrega | PO |
-| Exige conta ou é público? Sem conta, a ferramenta não depende de cadastro nem do consentimento do RF28 | Rastreabilidade e planejamento | PO |
+| ~~Integralização do curso~~ Decidido em 02/12/2026 (#309): entra na primeira entrega, calculada a partir do histórico (AC29-11). Falta confirmar no estudo #310 que o histórico traz as horas por tipo de componente e se traz as exigidas | AC29-11 | PO; estudo técnico do time |
+| ~~Exige conta ou é público?~~ Decidido em 02/12/2026 (#309): exige conta (AC29-10) | — | PO |
 | Reaproveitamento do código e do leitor de PDF do CalculaIRA: licença, integração ao frontend Next.js e compartilhamento com o RF28 | Implementação | Time |
-| Release de destino | Rastreabilidade e planejamento | PO |
+| ~~Release de destino~~ Decidido em 02/12/2026 (#309): Release 4 | — | PO |
 | Menção na política de privacidade, termos (RF26) e [transparência](transparencia.md), explicando que nada é enviado ao servidor | Publicação | Time |
 
 Derivados a revisar após validação: `specs.md` (nova seção para o RF29),
@@ -1271,10 +1274,11 @@ que a medida do gráfico é o percentual de recomendação, a métrica-resumo da
 e não uma nota composta. Do mesmo feedback, foto do professor e materiais de estudo foram
 descartados: a foto traz risco de imagem e de dados pessoais, e hospedar materiais
 envolve armazenamento e direitos autorais fora do escopo; o critério "Material" da
-avaliação já cobre a informação útil. **Estado: proposto.** Não validado pelo time nem
-pelo PO; release não atribuída. Altera o RF14 e o RF03 (campo novo na avaliação).
+avaliação já cobre a informação útil. **Estado: validado pelo time na reunião de 02/12/2026, à tarde, por WhatsApp (presentes não informados).**
+Release 3 (decisão do PO em 02/12/2026, #309). Altera o RF14 e o RF03 (campo novo
+na avaliação).
 
-- **[RF30] Semestre cursado e evolução da recomendação — proposto:** o registro de
+- **[RF30] Semestre cursado e evolução da recomendação — validado:** o registro de
   avaliação (RF14) passa a pedir o semestre em que a pessoa cursou a disciplina com o
   professor. A página do professor mostra a evolução do percentual de recomendação ao
   longo dos semestres. Cada ponto usa só as avaliações daquele semestre e só aparece
@@ -1282,11 +1286,11 @@ pelo PO; release não atribuída. Altera o RF14 e o RF03 (campo novo na avaliaç
 
 | ID | Critério de aceitação proposto | Fonte |
 |---|---|---|
-| AC30-01 | O registro de avaliação aceita o semestre cursado no formato AAAA.N (N = 1 ou 2). O servidor rejeita formato inválido e semestre posterior ao corrente | Feedback de 02/12; validação no servidor |
+| AC30-01 | O registro de avaliação aceita o semestre cursado, opcional (decisão do PO em 02/12/2026), no formato AAAA.N (N = 1 ou 2). O servidor rejeita formato inválido e semestre posterior ao corrente | Feedback de 02/12; validação no servidor |
 | AC30-02 | As opções oferecidas são os semestres em que há turma do professor naquela disciplina na base importada. Sem turma correspondente, a avaliação segue sem semestre | RF23; dados de turmas já importados |
 | AC30-03 | A avaliação tem um único semestre. Ao substituí-la (RF03), a pessoa pode alterar o semestre. O semestre não cria uma segunda avaliação para o mesmo par | RF03 |
 | AC30-04 | Avaliação sem semestre continua valendo nos agregados gerais e fica fora do gráfico. Avaliações anteriores à mudança ficam sem semestre, e a pessoa pode complementá-lo pela edição (RF27) | Compatibilidade; RF27 |
-| AC30-05 | O gráfico mostra, por semestre, o percentual de recomendação inteiro, calculado como no RF13, no recorte exibido. Semestre abaixo do mínimo do RNF02 aparece como "dados insuficientes", sem valor | RF13; RNF02 |
+| AC30-05 | O gráfico mostra, por semestre, o percentual de recomendação inteiro, calculado como no RF13, por professor e disciplina (decisão do PO em 02/12/2026). Semestre abaixo do mínimo do RNF02 aparece como "dados insuficientes", sem valor | RF13; RNF02 |
 | AC30-06 | O gráfico usa uma única medida, a recomendação. Não combina critérios, não usa cor de alerta nem ícone de positivo ou negativo, e o semestre não gera ranking. A ordenação do RF13 continua pelo percentual geral | Restrições permanentes do produto |
 | AC30-07 | A mesma informação do gráfico está disponível em tabela de texto por semestre. Sem rolagem horizontal em 320 px, uso por teclado, contraste e informação nunca só por cor | RNF08 |
 | AC30-08 | O semestre aparece só em agregados. Nenhuma interface ou endpoint expõe o semestre junto a uma avaliação individual ou à identidade de quem avaliou. O semestre no texto do comentário (RF20, Release 2) exige decisão própria por risco de reidentificação em turmas pequenas | RNF01; RNF02; RF20 |
@@ -1295,12 +1299,12 @@ Pendências do RF30:
 
 | Pendência | Bloqueia | Quem decide |
 |---|---|---|
-| Semestre obrigatório ou opcional no formulário. Obrigatório gera dados completos, mas atrita o envio e exige tratar quem não lembra | AC30-01, AC30-04 | PO |
-| Recorte do gráfico: por professor ou por professor e disciplina | AC30-05 | PO |
-| Com poucas avaliações por semestre, agrupar por ano ou mostrar só "dados insuficientes" | AC30-05 | PO |
+| ~~Semestre obrigatório ou opcional~~ Decidido em 02/12/2026 (#309): opcional | — | PO |
+| ~~Recorte do gráfico~~ Decidido em 02/12/2026 (#309): por professor e disciplina | — | PO |
+| ~~Poucas avaliações por semestre~~ Decidido em 02/12/2026 (#309): sem agrupar por ano; semestre abaixo do mínimo mostra só "dados insuficientes" | — | PO |
 | Pré-preencher o semestre a partir do histórico guardado no dispositivo (RF28, RF29), com confirmação da pessoa. Exigiria ajustar o AC28-03, que hoje limita o uso do semestre à pré-seleção da importação | Integração com RF28 e RF29 | Time/PO |
 | Mudança de schema (coluna nula na avaliação, migração Alembic) e atualização do `specs.md` e da regra de agregação em `app/domain/` | Implementação | Time |
-| Release de destino | Rastreabilidade e planejamento | PO |
+| ~~Release de destino~~ Decidido em 02/12/2026 (#309): Release 3 | — | PO |
 
 Derivados a revisar após validação: `specs.md` (modelo de dados e regras de agregação),
 `docs/arquitetura.md` (modelo de dados) e a matriz de rastreabilidade.
@@ -1308,24 +1312,29 @@ Derivados a revisar após validação: `specs.md` (modelo de dados e regras de a
 ### Propostas RF31 a RF36 — Ideias de expansão (02/12/2026)
 
 Fonte: rodada de ideias de Nicolas com o grupo nesta conversa, em 01 e 02/12/2026. As
-seis propostas abaixo registram o que foi levantado para o time priorizar; nenhuma está
-validada. Todas respeitam as restrições permanentes do produto: sem nota geral, sem
+seis propostas abaixo registram o que foi levantado para o time priorizar. A priorização abaixo é decisão do PO
+em 02/12/2026 (#309), e o time validou as propostas na reunião de 02/12/2026, à tarde, por
+WhatsApp (presentes não informados). Todas respeitam as restrições permanentes do produto: sem nota geral, sem
 codificação de valor em dificuldade e chamada, sem valor abaixo do mínimo do RNF02 e sem
-dados do histórico acadêmico no servidor fora de requisito próprio. **Estado: proposto,
-release não atribuída.**
+dados do histórico acadêmico no servidor fora de requisito próprio. **Estado: validado pelo
+time, com a release da tabela abaixo.**
 
-| RF | Ideia | Depende de | Porte estimado |
-|---|---|---|---|
-| RF31 | Lembrete opcional de avaliações pendentes | RF28 (lista no servidor) | Pequeno |
-| RF32 | Painel público de cobertura | Valor de N da cobertura (seção 10) | Pequeno |
-| RF33 | Explorador de disciplinas por unidade | RF08, RF13 | Pequeno |
-| RF34 | Atalho para reportar dado incorreto | RF25 (`/contato`) | Pequeno |
-| RF35 | Montador de grade | Horários de turma na base e decisão sobre o scraping do SIGAA | Grande (épico) |
-| RF36 | Fluxograma do curso | Base de currículos | Grande (épico) |
+| RF | Ideia | Depende de | Porte estimado | Release |
+|---|---|---|---|---|
+| RF31 | Lembrete opcional de avaliações pendentes | RF28 (lista no servidor) | Pequeno | R4 |
+| RF32 | Painel público de cobertura | N = 3 (seção 10) | Pequeno | R3 |
+| RF33 | Explorador de disciplinas por unidade | RF08, RF13 | Pequeno | R4 |
+| RF34 | Atalho para reportar dado incorreto | RF25 (`/contato`) | Pequeno | R3 |
+| RF35 | Montador de grade | Horários de turma na base e decisão sobre o scraping do SIGAA | Grande (épico) | Sem release |
+| RF36 | Fluxograma do curso | Base de currículos | Grande (épico) | Sem release |
+
+Ordem de prioridade decidida pelo PO em 02/12/2026 (#309), cobertura primeiro. R3:
+RF34, RF32, RF30 e RF28, nessa ordem. R4: RF31, RF33 e RF29. RF35 e RF36 ficam sem
+release até a decisão sobre horários de turma e base de currículos.
 
 #### Proposta RF31 — Lembrete de avaliações pendentes
 
-- **[RF31] Lembrete de avaliações pendentes — proposto:** a pessoa que mantém a lista do
+- **[RF31] Lembrete de avaliações pendentes — validado:** a pessoa que mantém a lista do
   RF28 pode ativar, por escolha própria, um lembrete por e-mail para avaliar as disciplinas
   pendentes. O lembrete existe para aumentar a cobertura, mas nunca condiciona o uso do site.
 
@@ -1334,15 +1343,15 @@ release não atribuída.**
 | AC31-01 | O lembrete é desativado por padrão e exige consentimento específico, separado do RF28 e do cadastro | LGPD, consentimento |
 | AC31-02 | Todo e-mail tem cancelamento em um clique, sem login, e a pessoa pode desativar também na conta | LGPD, revogação |
 | AC31-03 | O e-mail traz só a quantidade de pendências e o link para "Minha conta". Não traz nome de disciplina nem de professor | Minimização; RNF01 |
-| AC31-04 | A frequência é limitada e não há envio quando a quantidade de pendências é zero | Evitar abuso |
+| AC31-04 | No máximo um lembrete por semestre (decisão do PO em 02/12/2026), perto do fim do semestre, e não há envio quando a quantidade de pendências é zero | Evitar abuso |
 | AC31-05 | Excluir a conta ou revogar o consentimento do RF28 encerra os lembretes | RF28; #266 Bloco 5 |
 
-Pendências: frequência máxima (por exemplo, uma vez por semestre ou no fim do semestre),
-provedor de envio e limites de custo, texto do consentimento (Time/PO).
+Pendências: ~~frequência máxima~~ decidida em 02/12/2026 (#309): no máximo um por semestre.
+Faltam provedor de envio, limites de custo e texto do consentimento (Time/PO).
 
 #### Proposta RF32 — Painel público de cobertura
 
-- **[RF32] Painel de cobertura — proposto:** página pública que mostra o avanço da base:
+- **[RF32] Painel de cobertura — validado:** página pública que mostra o avanço da base:
   quantidade e percentual de professores e disciplinas com o mínimo de avaliações, por
   unidade e no total. Serve de transparência e de incentivo à contribuição.
 
@@ -1350,15 +1359,16 @@ provedor de envio e limites de custo, texto do consentimento (Time/PO).
 |---|---|---|
 | AC32-01 | O painel mostra somente agregados da base inteira ou de uma unidade, sem valores de critérios de nenhum professor | RNF02 |
 | AC32-02 | Unidades e professores não são ordenados nem destacados por cobertura, e não há ranking. A ordem é alfabética | Restrições permanentes do produto |
-| AC32-03 | O percentual segue a definição de cobertura da seção 10, com o valor de N definido pelo PO, e a página informa a data da última atualização | Seção 10 |
+| AC32-03 | O percentual segue a definição de cobertura da seção 10, com N = 3 (decisão do PO em 02/12/2026), e a página informa a data da última atualização | Seção 10 |
+| AC32-05 | O painel não mostra a contagem de professores ou disciplinas abaixo do mínimo do RNF02, só os que atingiram N. Evita inferir avaliadores em unidades pequenas | RNF02; decisão do PO em 02/12/2026 |
 | AC32-04 | Mobile e acessibilidade seguem o RNF08, com tabela de texto equivalente a qualquer gráfico | RNF08 |
 
-Pendências: valor de N (já pendente na seção 10) e se a contagem exata abaixo do mínimo
-do RNF02 pode aparecer no painel (PO).
+Pendências: ~~valor de N~~ e ~~contagem abaixo do mínimo~~ decididos em 02/12/2026 (#309):
+N = 3 e a contagem abaixo do mínimo não aparece (AC32-05). Nenhuma pendência de decisão.
 
 #### Proposta RF33 — Explorador de disciplinas por unidade
 
-- **[RF33] Explorador de disciplinas — proposto:** a pessoa navega pelas disciplinas de
+- **[RF33] Explorador de disciplinas — validado:** a pessoa navega pelas disciplinas de
   uma unidade ou por busca de palavra, para descobrir optativas e módulo livre, vendo o
   percentual de recomendação quando existir.
 
@@ -1374,7 +1384,7 @@ a primeira versão filtra só por unidade (PO).
 
 #### Proposta RF34 — Atalho para reportar dado incorreto
 
-- **[RF34] Reportar dado incorreto — proposto:** páginas de professor, disciplina e turma
+- **[RF34] Reportar dado incorreto — validado:** páginas de professor, disciplina e turma
   ganham um atalho que abre o `/contato` (RF25) já com a categoria `DADO_INCORRETO` e a
   referência da página. Aproveita o canal existente, sem fila ou papel novo.
 
@@ -1389,7 +1399,7 @@ Pendências: nenhuma de decisão. Falta só o texto do atalho e o ponto exato em
 
 #### Proposta RF35 — Montador de grade (épico)
 
-- **[RF35] Montador de grade — proposto:** a pessoa seleciona turmas do semestre ativo,
+- **[RF35] Montador de grade — validado:** a pessoa seleciona turmas do semestre ativo,
   vê conflitos de horário e consulta, para cada disciplina, o percentual de recomendação
   dos professores. A montagem ocorre no dispositivo e nada da grade é enviado ao servidor.
 
@@ -1407,7 +1417,7 @@ projeto) em vez de reconstruir (PO/Time). Tratar como épico, sem prioridade ant
 
 #### Proposta RF36 — Fluxograma do curso (épico)
 
-- **[RF36] Fluxograma do curso — proposto:** a pessoa vê o fluxograma do seu curso com
+- **[RF36] Fluxograma do curso — validado:** a pessoa vê o fluxograma do seu curso com
   as disciplinas já cursadas marcadas, a partir do histórico lido no dispositivo, e acessa
   a página de cada disciplina no UnDb. O cruzamento ocorre no dispositivo.
 
