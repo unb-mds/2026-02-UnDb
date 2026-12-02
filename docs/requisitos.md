@@ -707,6 +707,9 @@ e as validações pendentes daquela candidata.
 | RNF02 | Mínimo de três avaliações para exibição detalhada | R1 | Validado pelo PO; implementação planejada |
 | RNF01 | Privacidade do avaliador; texto revisado para o RF28 | R1 e R2 | **Revalidado pelo time na #308** (02/12/2026); implementação do RF28 pendente |
 | RNF03–RNF08 | Segurança, containers, camadas, resiliência | R1 e R2 | **Proposto** |
+| RF28, RF30, RF32, RF34 | Pendências de avaliação, semestre cursado, painel de cobertura e atalho para reportar dado incorreto | R3 | Validado pelo time em 02/12/2026; implementação planejada (#313 a #315, #319 a #328) |
+| RF29, RF31, RF33 | Planejamento de IRA, lembrete de pendências e explorador de disciplinas | R4 | Validado pelo time em 02/12/2026; implementação planejada (#316 a #318, #329) |
+| RF35–RF36 | Montador de grade e fluxograma do curso | Sem release | Validado pelo time em 02/12/2026; épicos (#330, #331), dependem de horários de turma e de base de currículos |
 
 ---
 
