@@ -36,6 +36,17 @@ acesso direto depende das permissões operacionais, não da atribuição de uma 
 | T18; possíveis cópias dos dados anteriores | Recuperação | Nicolas relata backups manuais no Docker; demais acessos/cobertura/histórico ainda não verificados | Ensaio sintético ampliado #267 não comprova recuperação real. Diário operacional de exclusões/revogações não confirmado; não liberar cópia antiga presumindo reaplicação completa |
 | #278; conta, voto e versão do comentário | Unicidade, troca/retirada e contagem | Integrado em develop e conciliado pela #280: `votos_comentario`, vínculo interno; API só contagens e estado da própria sessão, no-store | Sem herança; purga com o texto e remoção dos votos feitos pela conta excluída. Suspensão conserva; votos não são denúncias nem acionam moderação; cópia restaurada exige reaplicar exclusões. Ver [evidências da #278](estudos/votos-utilidade-issue-278.md) |
 
+## Previsto para a Release 3 (RF28 e RF30) — ainda não publicado
+
+Estas linhas valem a partir da publicação e dependem do texto de consentimento (#328).
+Até lá, nada abaixo é coletado.
+
+| Origem / dados | Finalidade | Acesso / armazenamento | Descarte vigente / limite |
+|---|---|---|---|
+| RF28; disciplina e professor opcional declarados ou importados do histórico, com consentimento específico | Lista de pendências de avaliação na conta | `disciplinas_declaradas`, só a própria pessoa; sem papel de moderação ou atendimento | Apagado na hora ao remover o item, revogar o consentimento ou excluir a conta. Incluído no pedido de acesso do titular |
+| RF28; documento do histórico, nome, documentos, CPF, data de nascimento, matrícula, IRA, menções, semestre, turma e situação | Leitura no próprio dispositivo para a importação | Não enviados ao servidor; o RF28 não grava nada além de disciplina e professor | Nada a descartar no servidor |
+| RF30; semestre cursado informado na avaliação, opcional | Gráfico de recomendação por semestre | `avaliacoes.semestre`, vínculo privado; público só em agregado acima do mínimo | Segue o descarte da avaliação |
+
 ## Serviços conhecidos e o que não foi confirmado
 
 Fonte: [hospedagem](hospedagem.md), [continuidade](continuidade-operacional.md),

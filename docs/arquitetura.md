@@ -174,7 +174,11 @@ as tabelas da R1 são preservadas como recorte histórico.
 | `email_confirmado` | BOOLEAN | Avaliação só é aceita se verdadeiro |
 | `created_at` | TIMESTAMPTZ | |
 
-Não são armazenados matrícula, CPF ou histórico acadêmico (RF01, RNF01).
+Não são armazenados matrícula, CPF nem os demais dados pessoais do documento do histórico
+(RF01, RNF01 revalidado na #308). Dados acadêmicos só entram no servidor para finalidade
+definida em requisito próprio, com consentimento específico e revogável. Na Release 3, o
+RF28 acrescenta o par nulo `pendencias_consentimento_versao` e
+`pendencias_consentimento_em`, com CHECK de par completo, como no RF26.
 
 ### `email_confirmation_tokens`
 `id` (UUID, PK), `usuario_id` (FK), `token_hash` (VARCHAR(64), UNIQUE),
@@ -228,6 +232,18 @@ oferta sincroniza os vínculos sem criar outra turma.
 
 **Constraint:** `UNIQUE(usuario_id, professor_id, disciplina_id)` — implementa o RF03 no
 banco, e não apenas na aplicação.
+
+**Release 3 (RF30):** `semestre` VARCHAR(6), nula, com CHECK do formato `AAAA.N` (N = 1 ou
+2). Migração aditiva; avaliações anteriores ficam sem semestre. A constraint acima não muda.
+
+### `disciplinas_declaradas` (Release 3, RF28)
+`id` (UUID, PK), `usuario_id` (FK → usuarios, `ON DELETE CASCADE`), `disciplina_id` (FK →
+disciplinas), `professor_id` (FK → professores, nula) e `created_at`. Unicidade por dois
+índices parciais: `(usuario_id, disciplina_id, professor_id)` com professor e
+`(usuario_id, disciplina_id)` sem professor. Guarda só disciplina e professor opcional:
+sem matrícula, CPF, IRA, menção, situação, semestre ou turma. Visível só para a própria
+pessoa, nunca em agregado, e apagada na hora ao remover o item, revogar o consentimento ou
+excluir a conta. Contrato em `specs.md`, seção 13.
 
 ### Limites para a evolução de RF20–RF22
 

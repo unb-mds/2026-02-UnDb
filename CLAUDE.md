@@ -55,7 +55,7 @@ Estas valem para qualquer implementação e não devem ser contornadas sem alter
 - Não criar nota geral do professor nem índice composto ponderando os critérios de avaliação.
 - Não exibir dificuldade e chamada com codificação de valor (cor de alerta, ranking, ícone de positivo/negativo). São informativos, não avaliativos.
 - Não exibir valor de critério abaixo do mínimo de avaliações definido em `specs.md`.
-- Não armazenar matrícula, CPF ou histórico acadêmico do avaliador.
+- Não armazenar matrícula, CPF nem os demais dados pessoais do documento do histórico (nome, documento de identidade, data de nascimento). Dados acadêmicos só podem ser guardados no servidor para uma finalidade definida em requisito próprio, com consentimento específico e revogável (RNF01; o RF28 é o primeiro caso). Não pedir esses dados no cadastro (RF01).
 - Não introduzir campo de texto livre antes do Release 2.
 
 ## Estado atual

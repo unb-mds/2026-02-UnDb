@@ -186,7 +186,11 @@ referenciado na seção 12. As tabelas deste recorte não representam todo o mod
 | `email_confirmado` | BOOLEAN | default `false` |
 | `created_at` | TIMESTAMPTZ | default now |
 
-Não armazenar matrícula, CPF, IRA ou histórico acadêmico.
+Não armazenar matrícula, CPF nem os demais dados pessoais do documento do histórico
+(nome, documento de identidade, data de nascimento). Dados acadêmicos só podem ser
+guardados no servidor para uma finalidade definida em requisito próprio, com
+consentimento específico e revogável (RNF01, revalidado na #308; o RF28 é o primeiro
+caso, ver seção 13). O cadastro não pede matrícula, CPF nem histórico (RF01).
 
 ### `email_confirmation_tokens`
 | Campo | Tipo | Regra |
@@ -255,6 +259,9 @@ pode ter zero ou vários docentes.
 
 **Constraint obrigatória:** `UNIQUE(usuario_id, professor_id, disciplina_id)`.
 Implementar no banco, via migração — não apenas na aplicação.
+
+**Release 3 (RF30, #319):** coluna `semestre` nula, ver seção 13. A tabela acima e a
+constraint não mudam.
 
 **Não criar** campo de nota geral, índice composto ou ranking persistido. Na Release 1,
 não criar campo de comentário; o detalhamento de RF20 para a R2 não autoriza alterar
@@ -494,6 +501,9 @@ Não implementar nem inventar valor para os itens abaixo.
 | Lista de termos do filtro de comentários | Solicitante definirá depois; moderação humana até então |
 | IA sem aprovação humana prévia | Autorizada pelo PO em 14/11/2026 na #239; triagem habilitada publica sem sinais e mantém demais casos pendentes |
 
+**Resolvido na #309 (02/12/2026):** valor de N da métrica de cobertura = 3, igual a
+`MIN_AVALIACOES_EXIBICAO` (seção 13).
+
 **Itens já resolvidos — fontes:** a seção 11 de `docs/requisitos.md` aprova a
 importação inicial manual na R1; sua operação/cobertura na R2 é verificada na
 [#164](https://github.com/unb-mds/2026-02-UnDb/issues/164), ainda aberta.
@@ -510,7 +520,11 @@ Não são mais decisões técnicas pendentes; ver seção 12, sem alterar os con
 - Não exibir dificuldade e chamada com codificação de valor (cor de alerta, ranking, ícone
   de positivo/negativo). São informativos.
 - Não exibir valor de critério abaixo de `MIN_AVALIACOES_EXIBICAO`.
-- Não armazenar dado acadêmico identificável do avaliador.
+- Não armazenar no servidor matrícula, CPF nem os demais dados pessoais do documento do
+  histórico. Dados acadêmicos só para finalidade definida em requisito próprio, com
+  consentimento específico e revogável (RNF01; RF28).
+- Dados do histórico (IRA, menções, semestre, turma, situação) não entram em agregado,
+  ordenação, destaque ou contagem pública e não são cruzados com avaliações enviadas.
 - Não introduzir campo de texto livre antes do Release 2.
 - Não alterar schema fora de migração Alembic.
 
@@ -833,3 +847,130 @@ dados abertos ao revalidar/ocultar a aba, reconsulta permissão em foco/pageshow
 visibilidade/evento de sessão e invalida respostas anteriores de leitura/escrita.
 A API mantém autorização por ator/objeto e no-store/no-referrer. Sem mudança de
 papéis, contratos de publicação ou retenção.
+
+## 13. Release 3 — RF28 a RF36 (#332)
+
+Derivado de `docs/requisitos.md`, propostas RF28 a RF36, validadas pelo time na reunião de
+02/12/2026 e priorizadas pelo PO na #309. O RNF01 e o RF01 foram revalidados na #308.
+Esta seção é o contrato mínimo derivado dos critérios de aceitação; nomes de rotas e de
+colunas podem ser refinados na issue de implementação indicada, sem contrariar os
+critérios. Nenhuma alteração de schema fora de migração Alembic.
+
+**Constante:** `MIN_COBERTURA_N = 3` (decisão da #309). Mantém o mesmo valor de
+`MIN_AVALIACOES_EXIBICAO`, mas é outra constante, porque a cobertura é uma métrica e o
+mínimo de exibição é uma regra de privacidade.
+
+**Releases:** R3 = RF34, RF32, RF30 e RF28, nessa ordem. R4 = RF31, RF33 e RF29. RF35 e
+RF36 não têm release e não têm especificação de implementação aqui.
+
+### RF28 — Pendências de avaliação na conta (R3; #324, #325, #326, #327, #328)
+
+| Elemento | Especificação |
+|---|---|
+| Consentimento | `usuarios.pendencias_consentimento_versao` VARCHAR(32) nula e `pendencias_consentimento_em` TIMESTAMPTZ nula, par completo ou ambos nulos (CHECK), instante gerado pelo servidor, como no RF26. Consentimento específico, separado do cadastro e dos Termos (AC28-01) |
+| Tabela `disciplinas_declaradas` | `id` UUID PK; `usuario_id` FK → `usuarios` NOT NULL, `ON DELETE CASCADE`; `disciplina_id` FK → `disciplinas` NOT NULL; `professor_id` FK → `professores` nula; `created_at` TIMESTAMPTZ |
+| Unicidade | Índice único parcial `(usuario_id, disciplina_id, professor_id)` onde `professor_id IS NOT NULL` e índice único parcial `(usuario_id, disciplina_id)` onde `professor_id IS NULL` |
+| Proibido na tabela | Matrícula, CPF, IRA, MP, menção, frequência, situação, curso, semestre e turma (AC28-02). Não criar coluna para eles |
+| Remoção | Imediata, sem janela de sete dias (decisão da #309). Remover item apaga a linha; revogar o consentimento e excluir a conta apagam todas as linhas do usuário na mesma transação (AC28-08) |
+| Acesso | Só o próprio usuário autenticado. Moderação, atendimento e demais papéis não têm rota nem permissão para a lista de outra pessoa (AC28-07). A lista entra no pedido de acesso do titular (RF25) |
+| Regra de pendência | Função pura em `app/domain/`, sem banco: o item é pendência quando não há avaliação ativa da pessoa para o par professor e disciplina; item sem professor lista só a disciplina e não oferece acesso direto à avaliação; o critério de baixa desse item é definido na #325. Volta a aparecer se a avaliação for excluída (AC28-05) |
+| Efeito sobre avaliar | Nenhum. Declarar ou importar não libera nem bloqueia avaliação e não é verificação (AC28-06) |
+| Agregados | Itens não entram em agregado, ordenação, destaque nem contagem pública |
+| Identidade docente | Professor do documento sem correspondência única (RF23) vira item sem professor. A importação não cria nem altera cadastro docente (AC28-10) |
+
+Contrato proposto, sob `/api/conta/pendencias`, todas as rotas com sessão confirmada:
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/conta/pendencias` | Estado do consentimento, itens e quais são pendência |
+| `PUT` | `/conta/pendencias/consentimento` | Registra o consentimento da versão vigente do texto |
+| `DELETE` | `/conta/pendencias/consentimento` | Revoga e apaga a lista |
+| `POST` | `/conta/pendencias/itens` | Grava um ou vários itens (`disciplina_id`, `professor_id` opcional). Sem consentimento ativo, rejeita e não grava nada |
+| `DELETE` | `/conta/pendencias/itens/{id}` | Remove um item |
+| `DELETE` | `/conta/pendencias/itens` | Remove a lista inteira |
+
+**Importação opcional do histórico (#327).** A leitura do PDF e a extração ocorrem no
+dispositivo. O documento e os dados fora do AC28-02 não são enviados ao servidor. Nome,
+documentos, CPF, data de nascimento e matrícula são descartados na leitura. Antes de
+gravar, a pessoa marca, desmarca e edita itens e grupos por situação; só os marcados são
+gravados (AC28-04). Pré-seleção (AC28-09, decisão da #309):
+
+| Situação no histórico | Pré-seleção |
+|---|---|
+| Aprovado; reprovado por média, por falta ou por média e falta; matriculado | Marcado |
+| Trancado; componente em que a pessoa não foi aluna de turma, como monitoria | Desmarcado |
+| Cancelado, dispensado, cumprido por aproveitamento, ENADE e componente sem professor | Não listado |
+
+Disciplina com mais de um professor gera um item por professor, cada um com sua marcação.
+Semestre, turma e situação servem só para a pré-seleção e para desambiguar o professor, e
+não são gravados. Viabilidade da leitura com variações de layout: estudo #310.
+
+### RF29 — Planejamento de IRA no dispositivo (R4; #317, #318)
+
+Sem tabela, sem coluna e sem endpoint novo. A ferramenta exige conta autenticada (AC29-10),
+mas leitura, cálculo e simulação ocorrem só no navegador, e nenhuma requisição leva dado
+acadêmico (AC29-01). Dados ficam no navegador, com apagar tudo e exportar/importar arquivo
+escolhidos pela pessoa (AC29-03). Nome, documentos, CPF, data de nascimento e matrícula são
+descartados na leitura (AC29-02).
+
+Cálculo, conforme a Resolução CEG nº 0001/2020, a conferir na #311: IRA = soma de
+(menção × créditos × peso do semestre) ÷ soma de (créditos × peso do semestre); peso = menor
+valor entre o semestre cursado e 6; SS = 5, MS = 4, MM = 3, MI = 2, II = 1, SR = 0. Ficam
+fora monitoria, CC, TR, TJ e disciplinas em andamento. Integralização (AC29-11): horas
+cursadas com aprovação, por tipo de componente, para conferir com o currículo no SIGAA, sem
+afirmar integralização nem formatura; leitura das horas exigidas depende da #310.
+Simulação nunca altera os dados salvos e é identificada por texto, não só por cor.
+IRA e menções não entram em agregado, ranking, percentil nem comparação.
+
+### RF30 — Semestre cursado e evolução da recomendação (R3; #319 a #323)
+
+| Elemento | Especificação |
+|---|---|
+| Coluna | `avaliacoes.semestre` VARCHAR(6) **nula**, CHECK de formato `AAAA.N` com N = 1 ou 2. Migração aditiva; avaliações antigas ficam sem semestre |
+| Obrigatoriedade | Opcional no formulário (decisão da #309) |
+| Validação | O servidor rejeita formato inválido e semestre posterior ao corrente (AC30-01) |
+| Opções | Semestres das turmas do professor naquela disciplina na base importada (`turmas.semestre`). Sem turma correspondente, a avaliação segue sem semestre (AC30-02) |
+| Unicidade | Um semestre por avaliação. A constraint `UNIQUE(usuario_id, professor_id, disciplina_id)` não muda; a substituição (RF03) pode alterar o semestre (AC30-03) |
+| Agregados gerais | Avaliação sem semestre continua valendo; fica só fora do gráfico (AC30-04) |
+| Agregação por semestre | Em `app/domain/`, sem banco. Por professor e disciplina (decisão da #309), `recomenda` em percentual inteiro como no RF13, só com as avaliações do semestre. Semestre abaixo de `MIN_AVALIACOES_EXIBICAO` retorna `dados_suficientes: false`, sem valor e sem agrupar por ano (AC30-05). Saída ordenada por semestre |
+| Exposição | O semestre só aparece em agregados. Nenhuma rota expõe o semestre junto de avaliação individual ou de quem avaliou (AC30-08). Semestre no texto do comentário (RF20) exige decisão própria |
+| Apresentação | Uma única medida. Sem nota composta, cor de alerta, ícone positivo ou negativo, ranking por semestre. Tabela de texto equivalente ao gráfico, sem rolagem horizontal em 320 px (AC30-06, AC30-07) |
+
+Pendente: pré-preencher o semestre a partir do histórico guardado no dispositivo exigiria
+ajustar o AC28-03; não implementar antes dessa decisão.
+
+### RF31 — Lembrete de avaliações pendentes (R4; #329)
+
+Depende do RF28. Desativado por padrão, com consentimento específico e separado do RF28 e
+do cadastro. No máximo um lembrete por semestre (decisão da #309), só se houver pendência.
+O e-mail traz apenas a quantidade e o link para "Minha conta", sem nome de disciplina nem de
+professor. Cancelamento em um clique, sem login, e também na conta. Revogar o RF28 ou
+excluir a conta encerra os lembretes. Persistência do consentimento, provedor e custo
+definidos na #329.
+
+### RF32 — Painel público de cobertura (R3; #314, #315)
+
+Rota pública `GET`, com cache curto no padrão da #303. Retorna, por unidade e no total,
+quantidade e percentual de professores e disciplinas com pelo menos `MIN_COBERTURA_N`
+avaliações, mais a data da última atualização. Regra em `app/domain/`, sem banco. Só
+agregados: sem valores de critério, sem ordenação por cobertura, sem destaque e sem
+ranking; a ordem é alfabética. Não retorna contagem abaixo do mínimo (AC32-05).
+
+### RF33 — Explorador de disciplinas por unidade (R4; #316)
+
+Filtro por unidade e por texto, com nomes institucionais e códigos já preservados. Ordem
+padrão alfabética; a única ordenação por desempenho é a do RF13, com a regra de empate
+existente. Abaixo do mínimo do RNF02, sem valor e sem selo. Sem rótulos "fácil" ou
+"difícil". A primeira versão filtra só por unidade, não por optativa ou módulo livre.
+
+### RF34 — Reportar dado incorreto (R3; #313)
+
+Só frontend. O atalho abre `/contato` (RF25) com a categoria `DADO_INCORRETO` e a referência
+da página preenchidas e editáveis. Sem login estudantil; nada além do que o formulário do RF25
+já recebe é coletado; o envio não altera dado algum automaticamente.
+
+### RF35 e RF36 — épicos sem release
+
+Sem especificação de implementação nesta seção. Quando entrarem, valem: grade e cruzamento
+com o histórico apenas no dispositivo; nenhuma "melhor grade" nem ordenação por desempenho;
+sem afirmar integralização.
