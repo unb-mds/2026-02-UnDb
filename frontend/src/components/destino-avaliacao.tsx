@@ -1,3 +1,4 @@
+import { clienteOriginal } from "@/lib/consultas-publicas";
 import { nomeUnidade } from "@/lib/unidade";
 import { retornoAvaliacaoSeguro } from "@/lib/retorno-avaliacao";
 import { consultarAvaliacaoAgregada } from "@/lib/services/avaliacoes";
@@ -7,7 +8,7 @@ export default async function DestinoAvaliacao({ retorno }: { retorno: string | 
   if (!seguro) return null;
   const partes = seguro.split("?")[0].split("/");
   // Informação pública auxiliar: uma falha não bloqueia a autenticação real.
-  const contexto = await consultarAvaliacaoAgregada(partes[2], partes[4]).catch(() => null);
+  const contexto = await consultarAvaliacaoAgregada(partes[2], partes[4], await clienteOriginal()).catch(() => null);
   return (
     <details className="min-w-0 rounded-xl border border-(--border) bg-(--panel)/70 px-4 py-2">
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Avaliação selecionada</summary>
