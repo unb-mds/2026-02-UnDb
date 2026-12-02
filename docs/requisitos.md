@@ -1294,3 +1294,124 @@ Pendências do RF30:
 
 Derivados a revisar após validação: `specs.md` (modelo de dados e regras de agregação),
 `docs/arquitetura.md` (modelo de dados) e a matriz de rastreabilidade.
+
+### Propostas RF31 a RF36 — Ideias de expansão (02/12/2026)
+
+Fonte: rodada de ideias de Nicolas com o grupo nesta conversa, em 01 e 02/12/2026. As
+seis propostas abaixo registram o que foi levantado para o time priorizar; nenhuma está
+validada. Todas respeitam as restrições permanentes do produto: sem nota geral, sem
+codificação de valor em dificuldade e chamada, sem valor abaixo do mínimo do RNF02 e sem
+dados do histórico acadêmico no servidor fora de requisito próprio. **Estado: proposto,
+release não atribuída.**
+
+| RF | Ideia | Depende de | Porte estimado |
+|---|---|---|---|
+| RF31 | Lembrete opcional de avaliações pendentes | RF28 (lista no servidor) | Pequeno |
+| RF32 | Painel público de cobertura | Valor de N da cobertura (seção 10) | Pequeno |
+| RF33 | Explorador de disciplinas por unidade | RF08, RF13 | Pequeno |
+| RF34 | Atalho para reportar dado incorreto | RF25 (`/contato`) | Pequeno |
+| RF35 | Montador de grade | Horários de turma na base e decisão sobre o scraping do SIGAA | Grande (épico) |
+| RF36 | Fluxograma do curso | Base de currículos | Grande (épico) |
+
+#### Proposta RF31 — Lembrete de avaliações pendentes
+
+- **[RF31] Lembrete de avaliações pendentes — proposto:** a pessoa que mantém a lista do
+  RF28 pode ativar, por escolha própria, um lembrete por e-mail para avaliar as disciplinas
+  pendentes. O lembrete existe para aumentar a cobertura, mas nunca condiciona o uso do site.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC31-01 | O lembrete é desativado por padrão e exige consentimento específico, separado do RF28 e do cadastro | LGPD, consentimento |
+| AC31-02 | Todo e-mail tem cancelamento em um clique, sem login, e a pessoa pode desativar também na conta | LGPD, revogação |
+| AC31-03 | O e-mail traz só a quantidade de pendências e o link para "Minha conta". Não traz nome de disciplina nem de professor | Minimização; RNF01 |
+| AC31-04 | A frequência é limitada e não há envio quando a quantidade de pendências é zero | Evitar abuso |
+| AC31-05 | Excluir a conta ou revogar o consentimento do RF28 encerra os lembretes | RF28; #266 Bloco 5 |
+
+Pendências: frequência máxima (por exemplo, uma vez por semestre ou no fim do semestre),
+provedor de envio e limites de custo, texto do consentimento (Time/PO).
+
+#### Proposta RF32 — Painel público de cobertura
+
+- **[RF32] Painel de cobertura — proposto:** página pública que mostra o avanço da base:
+  quantidade e percentual de professores e disciplinas com o mínimo de avaliações, por
+  unidade e no total. Serve de transparência e de incentivo à contribuição.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC32-01 | O painel mostra somente agregados da base inteira ou de uma unidade, sem valores de critérios de nenhum professor | RNF02 |
+| AC32-02 | Unidades e professores não são ordenados nem destacados por cobertura, e não há ranking. A ordem é alfabética | Restrições permanentes do produto |
+| AC32-03 | O percentual segue a definição de cobertura da seção 10, com o valor de N definido pelo PO, e a página informa a data da última atualização | Seção 10 |
+| AC32-04 | Mobile e acessibilidade seguem o RNF08, com tabela de texto equivalente a qualquer gráfico | RNF08 |
+
+Pendências: valor de N (já pendente na seção 10) e se a contagem exata abaixo do mínimo
+do RNF02 pode aparecer no painel (PO).
+
+#### Proposta RF33 — Explorador de disciplinas por unidade
+
+- **[RF33] Explorador de disciplinas — proposto:** a pessoa navega pelas disciplinas de
+  uma unidade ou por busca de palavra, para descobrir optativas e módulo livre, vendo o
+  percentual de recomendação quando existir.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC33-01 | Filtros por unidade e por texto, usando os nomes institucionais e os códigos já preservados no catálogo | RF08; catálogo |
+| AC33-02 | A única ordenação por desempenho é o percentual de recomendação decrescente do RF13, com a regra de empate existente. A ordem padrão é alfabética | RF13 |
+| AC33-03 | Disciplinas abaixo do mínimo do RNF02 aparecem sem valor e sem selo | RNF02 |
+| AC33-04 | Não há rótulos como "fácil" ou "difícil", nem cor de alerta em dificuldade ou chamada | Restrições permanentes do produto |
+
+Pendências: a classificação de optativa e módulo livre depende do currículo (RF36), então
+a primeira versão filtra só por unidade (PO).
+
+#### Proposta RF34 — Atalho para reportar dado incorreto
+
+- **[RF34] Reportar dado incorreto — proposto:** páginas de professor, disciplina e turma
+  ganham um atalho que abre o `/contato` (RF25) já com a categoria `DADO_INCORRETO` e a
+  referência da página. Aproveita o canal existente, sem fila ou papel novo.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC34-01 | O atalho abre o formulário do RF25 com a categoria `DADO_INCORRETO` e o identificador da entidade e da página já preenchidos, editáveis pela pessoa | RF25 |
+| AC34-02 | Não exige login estudantil e mantém protocolo e chave de acompanhamento do RF25 | RF25 |
+| AC34-03 | O envio não altera nenhum dado automaticamente. A correção é decisão da equipe, e a de identidade docente segue o RF23 | RF23; RF25 |
+| AC34-04 | Nada além do que o formulário do RF25 já recebe é coletado do reportante | RNF01; RF25 |
+
+Pendências: nenhuma de decisão. Falta só o texto do atalho e o ponto exato em cada página (Time).
+
+#### Proposta RF35 — Montador de grade (épico)
+
+- **[RF35] Montador de grade — proposto:** a pessoa seleciona turmas do semestre ativo,
+  vê conflitos de horário e consulta, para cada disciplina, o percentual de recomendação
+  dos professores. A montagem ocorre no dispositivo e nada da grade é enviado ao servidor.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC35-01 | A grade e as escolhas ficam só no dispositivo, com apagar e exportar pela pessoa | Minimização; RF29 |
+| AC35-02 | O sistema detecta e mostra conflitos de horário entre as turmas escolhidas | Pedido de ideias |
+| AC35-03 | Ao lado de cada turma aparece o percentual de recomendação do professor, com as regras do RF13 e do RNF02. O sistema não sugere "a melhor grade" nem ordena por desempenho | Restrições permanentes do produto |
+| AC35-04 | A grade mostra a data da última atualização dos horários e avisa que o SIGAA é a fonte oficial | Dados do SIGAA |
+
+Pendências: o modelo de turma hoje não guarda horário nem vagas, então depende da decisão
+sobre a viabilidade do scraping do SIGAA e da atualização periódica (seção 11, #26 e #27);
+avaliar integrar ou apontar para o SuaGradeUnB (`unb-mds/SuaGradeUnB`, referência do
+projeto) em vez de reconstruir (PO/Time). Tratar como épico, sem prioridade antes do RF28.
+
+#### Proposta RF36 — Fluxograma do curso (épico)
+
+- **[RF36] Fluxograma do curso — proposto:** a pessoa vê o fluxograma do seu curso com
+  as disciplinas já cursadas marcadas, a partir do histórico lido no dispositivo, e acessa
+  a página de cada disciplina no UnDb. O cruzamento ocorre no dispositivo.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC36-01 | O histórico é lido e cruzado com o fluxograma só no dispositivo, nos limites do AC28-03 e do AC29-01 | RF28; RF29 |
+| AC36-02 | O fluxograma mostra pré-requisitos e permite abrir a página da disciplina no UnDb | Pedido de ideias |
+| AC36-03 | O sistema não afirma integralização nem formatura. A página avisa que o resultado deve ser conferido com o histórico e o currículo oficiais | Resolução CEG nº 0001/2020; RF29 |
+| AC36-04 | A primeira versão cobre um curso piloto, e cada curso novo exige a base de currículo correspondente | Escopo incremental |
+
+Pendências: fonte dos currículos (estruturas curriculares públicas do SIGAA ou cadastro
+manual por curso), escolha do curso piloto e responsável por manter os currículos (PO/Time).
+Referência observada: o NoFluxo UnB guarda no servidor, por usuário, o fluxograma
+extraído do histórico; aqui a proposta é fazer no dispositivo.
+
+Derivados a revisar após validação de cada proposta: `specs.md`, `docs/transparencia.md`
+e a matriz de rastreabilidade.
