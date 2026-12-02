@@ -1198,3 +1198,57 @@ consentimento do RF28 cobre só as pendências de avaliação. Referência obser
 NoFluxo UnB guarda no servidor, ligado ao usuário, o fluxograma extraído do histórico. Derivados a revisar após
 validação: `specs.md` (regra sobre matrícula, CPF, IRA e histórico),
 `docs/transparencia.md` e a restrição permanente equivalente no `CLAUDE.md`.
+
+### Proposta RF29 — Planejamento de IRA no dispositivo do aluno (01/12/2026)
+
+Fonte: pedido de Nicolas nesta conversa, em 01/12/2026, depois de o time considerar
+interessantes as ideias de expansão. A proposta parte da ferramenta CalculaIRA, de
+autoria do próprio Nicolas (https://nicolaszanin06.github.io/calcula_ira/), que importa o
+histórico em PDF no navegador, calcula o IRA, simula menções e guarda os dados só no
+navegador. **Estado: proposto.** Não validado pelo time nem pelo PO; release não
+atribuída. Não depende da alteração do RNF01 proposta no RF28, porque nada é gravado no
+servidor. Realiza a "Expansão prevista" do RF28.
+
+- **[RF29] Planejamento de IRA — proposto:** a pessoa pode, no próprio dispositivo,
+  importar o histórico do SIGAA ou digitar suas disciplinas e ver o IRA atual, a evolução
+  por semestre e o impacto de cada disciplina. Pode também simular menções nas disciplinas
+  em andamento, ver o IRA projetado e calcular a média de menções necessária para uma meta
+  de IRA. O cálculo segue a Resolução CEG nº 0001/2020: IRA é a soma de menção × créditos
+  × peso do semestre dividida pela soma de créditos × peso do semestre, com peso igual ao
+  menor valor entre o semestre cursado e 6 e menções SS = 5, MS = 4, MM = 3, MI = 2,
+  II = 1 e SR = 0. Ficam fora do cálculo monitoria, CC, TR, TJ e disciplinas em andamento.
+  O resultado é informativo e não tem valor oficial.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC29-01 | O documento do histórico, as disciplinas, as menções e os resultados não são enviados ao servidor. A leitura e o cálculo ocorrem no dispositivo e nenhuma requisição leva dados acadêmicos da pessoa | Minimização; RNF01 vigente; pedido de 01/12 |
+| AC29-02 | Nome, documentos, CPF, data de nascimento e matrícula são descartados na leitura e não são mantidos nem exibidos | RNF01; AC28-03 |
+| AC29-03 | Os dados ficam só no navegador, com apagar tudo e exportar/importar arquivo escolhidos pela pessoa. A página informa que limpar os dados do navegador apaga a lista | Pedido de 01/12; CalculaIRA |
+| AC29-04 | Antes de salvar uma importação, a pessoa vê a lista extraída e pode marcar, desmarcar e editar cada item, como no AC28-04 | AC28-04; minimização |
+| AC29-05 | A página mostra a fórmula e a fonte (Resolução CEG nº 0001/2020) e avisa que o resultado deve ser conferido com o histórico oficial | Resolução CEG nº 0001/2020 |
+| AC29-06 | Simulação de menções e de meta nunca altera os dados salvos nem a integralização, e é identificada como simulação por texto, não só por cor | Pedido de 01/12; RNF08 |
+| AC29-07 | IRA, menções e demais dados do histórico não entram em agregado, ordenação, destaque ou contagem de avaliações e não são cruzados com avaliações enviadas. Não há comparação com outras pessoas, ranking nem percentil | Restrições permanentes do produto; RNF01 |
+| AC29-08 | Mobile e acessibilidade seguem o RNF08: sem rolagem horizontal em 320 px, uso por teclado, contraste e informação nunca só por cor | RNF08 |
+| AC29-09 | Importar o histórico uma vez alimenta o RF28 e o RF29 sem pedir o arquivo de novo, sem gravar no servidor nada além do que o AC28-02 permite | RF28 |
+
+Fora deste RF:
+
+- guardar IRA, menções ou histórico no servidor. Exige requisito próprio, com finalidade
+  definida e consentimento específico, conforme o RNF01 proposto no RF28;
+- fluxograma do curso e montagem de grade, que são propostas separadas;
+- verificação de autenticidade do histórico junto ao SIGAA (ver RF28).
+
+Pendências do RF29:
+
+| Pendência | Bloqueia | Quem decide |
+|---|---|---|
+| Cabe no escopo do produto? O objetivo atual é avaliar disciplinas e professores. A hipótese de que a ferramenta atrai e retém quem depois avalia não tem evidência na pesquisa com usuários (seção 3) | Todo o RF29 | PO |
+| Conferir a fórmula, a definição de créditos e a lista de componentes excluídos diretamente na Resolução CEG nº 0001/2020; a descrição acima vem da página do CalculaIRA, não do texto da resolução | AC29-05 | Estudo técnico do time |
+| Integralização do curso: depende das horas exigidas do currículo, que o UnDb não guarda. Entra agora com horas informadas pela pessoa ou fica para depois | Escopo da primeira entrega | PO |
+| Exige conta ou é público? Sem conta, a ferramenta não depende de cadastro nem do consentimento do RF28 | Rastreabilidade e planejamento | PO |
+| Reaproveitamento do código e do leitor de PDF do CalculaIRA: licença, integração ao frontend Next.js e compartilhamento com o RF28 | Implementação | Time |
+| Release de destino | Rastreabilidade e planejamento | PO |
+| Menção na política de privacidade, termos (RF26) e [transparência](transparencia.md), explicando que nada é enviado ao servidor | Publicação | Time |
+
+Derivados a revisar após validação: `specs.md` (nova seção para o RF29),
+`docs/transparencia.md` e a matriz de rastreabilidade.
