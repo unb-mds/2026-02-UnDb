@@ -1252,3 +1252,45 @@ Pendências do RF29:
 
 Derivados a revisar após validação: `specs.md` (nova seção para o RF29),
 `docs/transparencia.md` e a matriz de rastreabilidade.
+
+### Proposta RF30 — Semestre cursado e evolução da recomendação (02/12/2026)
+
+Fonte: feedback recebido pelo grupo em 02/12/2026, que sugeriu mostrar o semestre da
+avaliação e um gráfico do desempenho do professor ao longo dos semestres. Nicolas definiu
+que a medida do gráfico é o percentual de recomendação, a métrica-resumo da seção 6,
+e não uma nota composta. Do mesmo feedback, foto do professor e materiais de estudo foram
+descartados: a foto traz risco de imagem e de dados pessoais, e hospedar materiais
+envolve armazenamento e direitos autorais fora do escopo; o critério "Material" da
+avaliação já cobre a informação útil. **Estado: proposto.** Não validado pelo time nem
+pelo PO; release não atribuída. Altera o RF14 e o RF03 (campo novo na avaliação).
+
+- **[RF30] Semestre cursado e evolução da recomendação — proposto:** o registro de
+  avaliação (RF14) passa a pedir o semestre em que a pessoa cursou a disciplina com o
+  professor. A página do professor mostra a evolução do percentual de recomendação ao
+  longo dos semestres. Cada ponto usa só as avaliações daquele semestre e só aparece
+  com o mínimo de avaliações do RNF02. O gráfico não cria nota geral nem índice composto.
+
+| ID | Critério de aceitação proposto | Fonte |
+|---|---|---|
+| AC30-01 | O registro de avaliação aceita o semestre cursado no formato AAAA.N (N = 1 ou 2). O servidor rejeita formato inválido e semestre posterior ao corrente | Feedback de 02/12; validação no servidor |
+| AC30-02 | As opções oferecidas são os semestres em que há turma do professor naquela disciplina na base importada. Sem turma correspondente, a avaliação segue sem semestre | RF23; dados de turmas já importados |
+| AC30-03 | A avaliação tem um único semestre. Ao substituí-la (RF03), a pessoa pode alterar o semestre. O semestre não cria uma segunda avaliação para o mesmo par | RF03 |
+| AC30-04 | Avaliação sem semestre continua valendo nos agregados gerais e fica fora do gráfico. Avaliações anteriores à mudança ficam sem semestre, e a pessoa pode complementá-lo pela edição (RF27) | Compatibilidade; RF27 |
+| AC30-05 | O gráfico mostra, por semestre, o percentual de recomendação inteiro, calculado como no RF13, no recorte exibido. Semestre abaixo do mínimo do RNF02 aparece como "dados insuficientes", sem valor | RF13; RNF02 |
+| AC30-06 | O gráfico usa uma única medida, a recomendação. Não combina critérios, não usa cor de alerta nem ícone de positivo ou negativo, e o semestre não gera ranking. A ordenação do RF13 continua pelo percentual geral | Restrições permanentes do produto |
+| AC30-07 | A mesma informação do gráfico está disponível em tabela de texto por semestre. Sem rolagem horizontal em 320 px, uso por teclado, contraste e informação nunca só por cor | RNF08 |
+| AC30-08 | O semestre aparece só em agregados. Nenhuma interface ou endpoint expõe o semestre junto a uma avaliação individual ou à identidade de quem avaliou. O semestre no texto do comentário (RF20, Release 2) exige decisão própria por risco de reidentificação em turmas pequenas | RNF01; RNF02; RF20 |
+
+Pendências do RF30:
+
+| Pendência | Bloqueia | Quem decide |
+|---|---|---|
+| Semestre obrigatório ou opcional no formulário. Obrigatório gera dados completos, mas atrita o envio e exige tratar quem não lembra | AC30-01, AC30-04 | PO |
+| Recorte do gráfico: por professor ou por professor e disciplina | AC30-05 | PO |
+| Com poucas avaliações por semestre, agrupar por ano ou mostrar só "dados insuficientes" | AC30-05 | PO |
+| Pré-preencher o semestre a partir do histórico guardado no dispositivo (RF28, RF29), com confirmação da pessoa. Exigiria ajustar o AC28-03, que hoje limita o uso do semestre à pré-seleção da importação | Integração com RF28 e RF29 | Time/PO |
+| Mudança de schema (coluna nula na avaliação, migração Alembic) e atualização do `specs.md` e da regra de agregação em `app/domain/` | Implementação | Time |
+| Release de destino | Rastreabilidade e planejamento | PO |
+
+Derivados a revisar após validação: `specs.md` (modelo de dados e regras de agregação),
+`docs/arquitetura.md` (modelo de dados) e a matriz de rastreabilidade.
