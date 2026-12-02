@@ -326,7 +326,8 @@ A P2 é quem torna o produto viável: sem ela a base nasce vazia e a P1 não é 
 - **[RF01] Cadastro enxuto:** o sistema deve permitir cadastro solicitando apenas nome,
   e-mail com domínio `@aluno.unb.br` e senha. A conta é criada antes da confirmação do
   endereço, mas somente pode registrar avaliações depois da confirmação por link, conforme
-  RF14. Não devem ser solicitados matrícula, CPF ou histórico acadêmico.
+  RF14. Não devem ser solicitados no cadastro matrícula, CPF ou histórico acadêmico. A
+  importação opcional do histórico ocorre depois do cadastro, nos limites do RF28.
 - **[RF02] Sessão autenticada:** o sistema deve autenticar o usuário e manter, no servidor,
   uma sessão identificada no navegador por cookie seguro. A sessão deve expirar após sete
   dias consecutivos de inatividade e ser invalidada no logout.
@@ -645,8 +646,11 @@ com alto percentual de recomendação indica fator não capturado — insumo par
 > **RNF02 validado pelo PO nesta revisão.** Os demais RNFs continuam propostos.
 
 - **[RNF01] Privacidade do avaliador:** a avaliação não deve ser exibida publicamente de
-  forma vinculada à identidade nominal de quem avaliou. O sistema não deve armazenar
-  matrícula, CPF ou histórico acadêmico.
+  forma vinculada à identidade nominal de quem avaliou. O servidor não deve armazenar
+  matrícula, CPF nem os demais dados pessoais do documento do histórico (nome, documento
+  de identidade, data de nascimento). Dados acadêmicos, como disciplinas cursadas, IRA e
+  menções, só podem ser armazenados no servidor para uma finalidade definida em requisito
+  próprio, com consentimento específico e revogável; o RF28 é o primeiro caso.
 - **[RNF02] Proteção contra identificação indireta:** quando um professor tiver poucas
   avaliações em uma disciplina, o resultado agregado pode permitir inferir quem avaliou.
   O sistema só deve exibir critérios agregados a partir de três avaliações por professor
@@ -701,7 +705,8 @@ e as validações pendentes daquela candidata.
 | RF18 | Atualização periódica dos dados importados | R2 | Planejado; agendamento local ainda não configurado |
 | RF20–RF22 | Comentários, denúncia e moderação | R2 | Regras detalhadas e aprovadas pelo solicitante na #154; implementação/homologação pendentes; filtro e IA não ativados |
 | RNF02 | Mínimo de três avaliações para exibição detalhada | R1 | Validado pelo PO; implementação planejada |
-| RNF01, RNF03–RNF08 | Privacidade, segurança, containers, camadas, resiliência | R1 e R2 | **Proposto** |
+| RNF01 | Privacidade do avaliador; texto revisado para o RF28 | R1 e R2 | **Revalidado pelo time na #308** (02/12/2026); implementação do RF28 pendente |
+| RNF03–RNF08 | Segurança, containers, camadas, resiliência | R1 e R2 | **Proposto** |
 
 ---
 
@@ -736,7 +741,9 @@ O grupo validou em reunião presencial de 09/09/2026, nas mesas do UAC, o seguin
   `SameSite=Lax` e `Secure` em produção;
 - a sessão expira após sete dias consecutivos de inatividade; atividade válida renova esse
   prazo, e o logout invalida a sessão no servidor e remove o cookie do navegador;
-- matrícula, CPF e histórico acadêmico não são coletados.
+- matrícula, CPF e histórico acadêmico não são coletados. *(Revalidado na #308 para o
+  RF28: o cadastro continua sem esses dados; a importação opcional do histórico, depois
+  do cadastro, segue o RNF01 e o RF28. Ver "Proposta RF28".)*
 
 A reunião foi convocada no grupo de WhatsApp da equipe. Participaram Nicolas, Vinicius,
 Gabriel, Tiago e Warlley; Yasmin não participou. A decisão vale para a Release 1 e será
@@ -1131,8 +1138,9 @@ opcional, sem associar matrícula ou CPF, e guardar na conta a lista resultante.
 Motivação já registrada: a P2 é quem alimenta a base (seção 3) e Cobertura é a métrica
 mais crítica (seção 10). Referência observada: o TambureteiUnB (G9) importa o histórico,
 mantém a lista do aluno no navegador e guarda no servidor só amostras sem `usuario_id`.
-**Estado: proposto.** Não validado pelo time nem pelo PO; release não atribuída.
-Depende da alteração do RNF01 proposta abaixo.
+**Estado: proposto.** Release não atribuída. Alterações do RNF01 e do RF01 aprovadas
+pelo time na #308 (relato de Nicolas em 02/12/2026); o RF28 em si continua não validado
+(pendências abaixo).
 
 - **[RF28] Pendências de avaliação — proposto:** a pessoa autenticada pode, por escolha
   própria, manter na conta uma lista de disciplinas que declara ter cursado, indicando
@@ -1170,14 +1178,16 @@ guardado ao necessário para a finalidade.
 
 Conflito a resolver: a decisão de acesso de 09/09/2026, validada pelo grupo, registra
 que "matrícula, CPF e histórico acadêmico não são coletados". A própria decisão prevê
-reavaliação na validação da release, com correções para a R2. A alteração acima só vale
-depois dessa revalidação pelo time; até lá, o RF28 não pode ser implementado.
+reavaliação na validação da release, com correções para a R2. A alteração acima foi
+aprovada pelo time na #308 e aplicada ao RNF01 e ao RF01 (registro em
+`docs/atas/2026-12-02-revalidacao-rnf01-rf01.md`). A revalidação desbloqueia o RF28 quanto
+à privacidade; as demais pendências abaixo continuam.
 
 Pendências do RF28:
 
 | Pendência | Bloqueia | Quem decide |
 |---|---|---|
-| Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01 | Todo o RF28 | Time/PO |
+| Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01 (#308; aprovado pelo time, ver ata) | Todo o RF28 | Time/PO |
 | Remoção imediata ou pela janela de sete dias da #266 ao remover item ou revogar | AC28-08 | PO |
 | Pré-seleção por situação (AC28-09), em especial trancado e matriculado | AC28-09 | PO |
 | Viabilidade de ler o histórico no dispositivo com variações de layout. Um exemplo real de 01/12/2026 tem camada de texto e traz, em cada linha, código, nome, professor(es), turma e situação, sem depender de turmas passadas na base | Importação (AC28-03, AC28-09) | Estudo técnico do time |
