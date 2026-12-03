@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/services/api-client";
 import { categorias, type Recibo, type Solicitacao } from "@/lib/services/solicitacoes";
+import type { PreenchimentoContato } from "@/lib/reportar-dado";
 
 const campo = "w-full rounded-lg border border-(--border) bg-(--panel) p-3 text-foreground";
 const mensagem = (e: unknown) => e instanceof Error ? e.message : "Não foi possível concluir.";
 
-export default function CanalTitulares() {
+export default function CanalTitulares({ inicial = {} }: { inicial?: PreenchimentoContato }) {
   const [ativo, setAtivo] = useState(false);
   const [verificado, setVerificado] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -45,11 +46,11 @@ export default function CanalTitulares() {
     } catch (e) { setErro(mensagem(e)); } finally { setOcupado(false); }
   }
   return <div className="grid gap-10 lg:grid-cols-2">
-    <section className="space-y-4"><h2 className="section-title">Nova solicitação</h2>
+    <section id="nova-solicitacao" className="scroll-mt-24 space-y-4"><h2 className="section-title">Nova solicitação</h2>
       {!verificado ? <p role="status">Conferindo disponibilidade…</p> : !ativo ? <p role="status">O recebimento ainda não está disponível. O acompanhamento de protocolos existentes continua abaixo.</p> :
       <form onSubmit={criar} className="space-y-4">
-        <label className="block">Categoria<select name="categoria" className={campo} required>{Object.entries(categorias).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="block">Página ou identificador do alvo<input name="alvo" className={campo} required maxLength={1000} /></label>
+        <label className="block">Categoria<select name="categoria" className={campo} required defaultValue={inicial.categoria}>{Object.entries(categorias).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="block">Página ou identificador do alvo<input name="alvo" className={campo} required maxLength={1000} defaultValue={inicial.alvo} /></label>
         <label className="block">Descreva o pedido<textarea name="descricao" className={campo} required minLength={10} maxLength={4000} rows={5} /></label>
         <label className="block">Evidência ou contexto mínimo<textarea name="evidencia" className={campo} required maxLength={4000} rows={4} /></label>
         <p className="text-sm">Não envie senhas, documentos pessoais ou identidade de avaliadores. Não há envio de anexos. Se precisar comprovar identidade, aguarde orientação proporcional da equipe pelo acompanhamento.</p>
