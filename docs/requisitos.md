@@ -1193,7 +1193,7 @@ Pendências do RF28:
 | ~~Revalidação da decisão de 09/09 e aprovação das alterações do RNF01 e do RF01~~ Aprovado pelo time em 02/12/2026 (#308, ver ata) | — | Time/PO |
 | ~~Remoção imediata ou pela janela de sete dias da #266~~ Decidido em 02/12/2026 (#309): remoção imediata | — | PO |
 | ~~Pré-seleção por situação~~ Decidido em 02/12/2026 (#309): matriculado vem marcado e trancado desmarcado, como no AC28-09 | — | PO |
-| Viabilidade de ler o histórico no dispositivo com variações de layout. Um exemplo real de 01/12/2026 tem camada de texto e traz, em cada linha, código, nome, professor(es), turma e situação, sem depender de turmas passadas na base | Importação (AC28-03, AC28-09) | Estudo técnico do time |
+| Viabilidade de ler o histórico no dispositivo com variações de layout. Um exemplo real de 01/12/2026 tem camada de texto e traz, em cada linha, código, nome, professor(es), turma e situação, sem depender de turmas passadas na base. **Estudo #310 (02/12/2026):** leitura viável com PDF.js no dispositivo; IRA reproduzido em 4 históricos de 3 pessoas, professor presente no texto. Limite: todos da FCTE e com ingresso em 2025–2026 ([estudo](estudos/leitura-historico-pdf-issue-310.md)) | Importação (AC28-03, AC28-09) | Estudo técnico do time |
 | ~~Release de destino~~ Decidido em 02/12/2026 (#309): Release 3 | — | PO |
 | Texto do consentimento e menção na política de privacidade, termos (RF26) e [transparência](transparencia.md) | Publicação | Time |
 
@@ -1259,8 +1259,8 @@ Pendências do RF29:
 | Pendência | Bloqueia | Quem decide |
 |---|---|---|
 | ~~Cabe no escopo do produto?~~ Decidido em 02/12/2026 (#309): sim. A disciplina e a Release 2 foram concluídas e o produto passa a ser do time, sem o limite de escopo da disciplina. A hipótese de que a ferramenta atrai e retém quem avalia segue sem evidência na pesquisa (seção 3) | — | PO |
-| Conferir a fórmula, a definição de créditos e a lista de componentes excluídos diretamente na Resolução CEG nº 0001/2020; a descrição acima vem da página do CalculaIRA, não do texto da resolução | AC29-05 | Estudo técnico do time |
-| ~~Integralização do curso~~ Decidido em 02/12/2026 (#309): entra na primeira entrega, calculada a partir do histórico (AC29-11). Falta confirmar no estudo #310 que o histórico traz as horas por tipo de componente e se traz as exigidas | AC29-11 | PO; estudo técnico do time |
+| ~~Conferir a fórmula, a definição de créditos e a lista de componentes excluídos diretamente na Resolução CEG nº 0001/2020~~ Conferido no estudo #311 (02/12/2026): fórmula, menções e teto 6 corretos; créditos = CH ÷ 15, contagem do semestre e exclusão da monitoria são convenções, não texto da resolução. Ajuste do texto do RF29 proposto no [estudo](estudos/formula-ira-resolucao-ceg-issue-311.md), aguardando validação | AC29-05 | Time valida a proposta |
+| ~~Integralização do curso~~ Decidido em 02/12/2026 (#309): entra na primeira entrega, calculada a partir do histórico (AC29-11). Confirmado no estudo #310: o histórico traz as horas exigidas e integralizadas por tipo de componente | AC29-11 | PO; estudo técnico do time |
 | ~~Exige conta ou é público?~~ Decidido em 02/12/2026 (#309): exige conta (AC29-10) | — | PO |
 | Reaproveitamento do código e do leitor de PDF do CalculaIRA: licença, integração ao frontend Next.js e compartilhamento com o RF28 | Implementação | Time |
 | ~~Release de destino~~ Decidido em 02/12/2026 (#309): Release 4 | — | PO |
@@ -1417,6 +1417,11 @@ Pendências: o modelo de turma hoje não guarda horário nem vagas, então depen
 sobre a viabilidade do scraping do SIGAA e da atualização periódica (seção 11, #26 e #27);
 avaliar integrar ou apontar para o SuaGradeUnB (`unb-mds/SuaGradeUnB`, referência do
 projeto) em vez de reconstruir (PO/Time). Tratar como épico, sem prioridade antes do RF28.
+Estudo #312 (02/12/2026): horário, vagas e local estão na mesma tabela pública de turmas já
+raspada e são coletáveis. Diretrizes do PO na mesma data: o montador é feito no próprio
+site, com implementação própria, e não mostra vagas; a
+pessoa monta a grade olhando disciplinas, turmas, horários e professores. Basta coletar o
+horário ([estudo](estudos/horarios-vagas-turmas-issue-312.md)). Release ainda a definir (PO).
 
 #### Proposta RF36 — Fluxograma do curso (épico)
 
