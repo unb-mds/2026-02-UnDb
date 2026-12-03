@@ -44,6 +44,7 @@ function executarTestes() {
       "tests/seo.test.mjs",
       "tests/revisao-final.test.mjs",
       "tests/reportar-dado.test.mjs",
+      "tests/cobertura.test.mjs",
     ], { ...process.env, AVALIACAO_TEST_BUILD: join(fontesCompiladas, "lib") });
   } finally {
     rmSync(destino, { recursive: true, force: true });
