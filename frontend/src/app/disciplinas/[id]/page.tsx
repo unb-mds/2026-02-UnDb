@@ -13,6 +13,7 @@ import ComparacaoDark from "@/components/comparacao-dark";
 import Caminho from "@/components/caminho";
 import FundoLiquido from "@/components/fundo-liquido";
 import Icone from "@/components/icone";
+import ReportarDadoIncorreto from "@/components/reportar-dado-incorreto";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -61,6 +62,7 @@ export default async function DetalheDisciplinaPage({
             <span className="code-chip"><span className="sr-only">Código da disciplina: </span>{disciplina.codigo}</span>
             <h1 className="page-title">{disciplina.nome}</h1>
             <p className="lead">Unidade acadêmica: {nomeUnidade(disciplina)}</p>
+            <ReportarDadoIncorreto descricao={`Disciplina ${disciplina.codigo} — ${disciplina.nome} (ID ${disciplina.id})`} caminho={`/disciplinas/${disciplina.id}`} />
           </div>
           {contexto ? (
             <Link href={urlBusca(contexto)} className="back-link">

@@ -13,6 +13,7 @@ import Icone from "@/components/icone";
 import ResultadoBento from "@/components/resultado-bento";
 import Caminho from "@/components/caminho";
 import SecaoComentarios from "@/components/secao-comentarios";
+import ReportarDadoIncorreto from "@/components/reportar-dado-incorreto";
 
 const MIN_AVALIACOES_EXIBICAO = 3;
 
@@ -85,7 +86,7 @@ export default async function AvaliacaoAgregadaPage({
 
         <header className="grid items-center gap-6 rounded-2xl border border-(--border) bg-(--panel) p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-7 lg:grid-cols-[auto_minmax(0,1fr)_240px]">
           <span aria-hidden="true" className="grid h-28 w-24 place-items-center rounded-2xl bg-linear-to-br from-(--accent-soft) via-(--brand-blue) to-(--brand-green) text-3xl font-semibold sm:h-44 sm:w-36 sm:text-5xl">{iniciaisProfessor(avaliacao.professor.nome)}</span>
-          <div className="flex min-w-0 flex-col items-start gap-3"><div className="flex flex-wrap gap-2"><span className="code-chip">{avaliacao.disciplina.codigo}</span><span className="badge">{nomeUnidade(avaliacao.professor)}</span></div><h1 className="page-title break-words">{avaliacao.professor.nome}</h1><h2 className="text-xl text-(--ink-soft)">{avaliacao.disciplina.nome}</h2><p className="text-sm text-(--muted)">Unidade acadêmica: {nomeUnidade(avaliacao.disciplina)}</p><div className="flex flex-wrap gap-2"><span className="badge">{total} avaliações</span><span className="badge">{avaliacao.dadosSuficientes ? "Dados suficientes (mín. 3)" : "Dados insuficientes (mín. 3)"}</span></div></div>
+          <div className="flex min-w-0 flex-col items-start gap-3"><div className="flex flex-wrap gap-2"><span className="code-chip">{avaliacao.disciplina.codigo}</span><span className="badge">{nomeUnidade(avaliacao.professor)}</span></div><h1 className="page-title break-words">{avaliacao.professor.nome}</h1><h2 className="text-xl text-(--ink-soft)">{avaliacao.disciplina.nome}</h2><p className="text-sm text-(--muted)">Unidade acadêmica: {nomeUnidade(avaliacao.disciplina)}</p><ReportarDadoIncorreto descricao={`Turma de ${avaliacao.professor.nome} em ${avaliacao.disciplina.codigo} — ${avaliacao.disciplina.nome} (professor ${id}, disciplina ${disciplinaId})`} caminho={`/professores/${id}/disciplinas/${disciplinaId}`} /><div className="flex flex-wrap gap-2"><span className="badge">{total} avaliações</span><span className="badge">{avaliacao.dadosSuficientes ? "Dados suficientes (mín. 3)" : "Dados insuficientes (mín. 3)"}</span></div></div>
           <div className="flex flex-col gap-3 sm:col-span-2 lg:col-span-1"><Link className="button primary" href={avaliacaoHref}>Avaliar este professor na disciplina <Icone nome="arrow-right" pequeno /></Link><Link className="button" href={comContextoBusca(`/disciplinas/${disciplinaId}`, contexto)}>Comparar professores desta disciplina</Link><Link className="button text-accent!" href={comContextoBusca(`/professores/${id}`, contexto)}><Icone nome="user" pequeno />Ver perfil completo</Link><p className="text-xs text-(--muted)">Avaliar exige e-mail institucional confirmado.</p></div>
         </header>
 

@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { identificadorValido } from "@/lib/identificador";
 import { listarDisciplinasDoProfessor } from "@/lib/services/professores";
 import Caminho from "@/components/caminho";
+import ReportarDadoIncorreto from "@/components/reportar-dado-incorreto";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -60,6 +61,9 @@ export default async function DetalheProfessorPage({
         <p className="lead mt-2">
           Unidade acadêmica: {nomeUnidade(professor)}
         </p>
+        <div className="mt-2">
+          <ReportarDadoIncorreto descricao={`Professor ${professor.nome} (ID ${professor.id})`} caminho={`/professores/${professor.id}`} />
+        </div>
         </div>
       </div>
 

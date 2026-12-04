@@ -3,6 +3,17 @@
 O histórico abaixo resume versões do código. Notas detalhadas distinguem publicação,
 preparação e verificações operacionais. As datas de disponibilização são as do GitHub Releases.
 
+## 2.1.0
+
+- Painel público de cobertura (RF32): quantos professores e disciplinas têm pelo menos
+  3 avaliações, no total e por unidade, sem ranking nem critérios.
+- Atalho "Reportar dado incorreto" (RF34) nos perfis.
+- Modo claro, menos consultas no catálogo e na comparação, cache curto nas leituras
+  públicas e categoria do cliente nos logs (já em main por hotfix após a 2.0.0).
+- Decisões e estudos do RF28 a RF36; sem migração nova.
+
+[Notas e implantação](docs/releases/2.1.0.md).
+
 ## 1.7.0 — candidata
 
 - Recuperação de senha por link temporário, uso único e invalidação de sessões.
