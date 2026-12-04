@@ -19,6 +19,7 @@ from app.routers import solicitacoes_titulares, retencao
 from app.routers import (
     identidade_docente,
     auth,
+    cobertura,
     avaliacoes,
     comentarios,
     disciplinas,
@@ -91,6 +92,7 @@ app.include_router(avaliacoes.router)
 app.include_router(auth.router)
 app.include_router(professores.router)
 app.include_router(disciplinas.router)
+app.include_router(cobertura.router)
 app.include_router(comentarios.router)
 app.include_router(moderacao.router)
 app.include_router(denuncias.router)
