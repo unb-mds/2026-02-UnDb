@@ -111,8 +111,7 @@ def _semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -
     )
 
 
-def listar_semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
-    """Opções de semestre do formulário (RF30, AC30-02): dado público das turmas."""
+def _resolver_par(db: Session, professor_id: UUID, disciplina_id: UUID) -> UUID:
     professor = avaliacao_repository.obter_professor(db, professor_id)
     if professor is None:
         raise RecursoNaoEncontradoError("professor nao encontrado")
@@ -120,7 +119,38 @@ def listar_semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: U
         raise RecursoNaoEncontradoError("disciplina nao encontrada")
     if not turma_repository.existe_vinculo_professor_disciplina(db, professor.id, disciplina_id):
         raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
-    return _semestres_elegiveis(db, professor.id, disciplina_id)
+    return professor.id
+
+
+def listar_semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
+    """Opções de semestre do formulário (RF30, AC30-02): dado público das turmas."""
+    professor_id = _resolver_par(db, professor_id, disciplina_id)
+    return _semestres_elegiveis(db, professor_id, disciplina_id)
+
+
+@dataclass(frozen=True)
+class RecomendacaoPorSemestre:
+    professor_id: UUID
+    disciplina_id: UUID
+    minimo_avaliacoes: int
+    semestres: list[semestres.PontoSemestre]
+
+
+def consultar_recomendacao_por_semestre(
+    db: Session, professor_id: UUID, disciplina_id: UUID
+) -> RecomendacaoPorSemestre:
+    """Evolução da recomendação do par professor e disciplina (RF30, AC30-05)."""
+    professor_id = _resolver_par(db, professor_id, disciplina_id)
+    return RecomendacaoPorSemestre(
+        professor_id=professor_id,
+        disciplina_id=disciplina_id,
+        minimo_avaliacoes=MIN_AVALIACOES_EXIBICAO,
+        semestres=semestres.recomendacao_por_semestre(
+            avaliacao_repository.contar_recomendacoes_por_semestre(db, professor_id, disciplina_id),
+            _semestres_elegiveis(db, professor_id, disciplina_id),
+            MIN_AVALIACOES_EXIBICAO,
+        ),
+    )
 
 
 def registrar_avaliacao(

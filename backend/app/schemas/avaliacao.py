@@ -136,6 +136,27 @@ class SemestresElegiveisResponse(BaseModel):
     )
 
 
+class PontoSemestreInsuficienteResponse(BaseModel):
+    semestre: str
+    dados_suficientes: Literal[False]
+
+
+class PontoSemestreSuficienteResponse(BaseModel):
+    semestre: str
+    dados_suficientes: Literal[True]
+    recomenda: int = Field(ge=0, le=100, description="Percentual inteiro, como no RF13")
+    total_avaliacoes: int = Field(ge=0)
+
+
+class RecomendacaoPorSemestreResponse(BaseModel):
+    """Só agregados por semestre; nenhuma avaliação individual (AC30-08)."""
+
+    professor_id: UUID
+    disciplina_id: UUID
+    minimo_avaliacoes: int
+    semestres: list[PontoSemestreSuficienteResponse | PontoSemestreInsuficienteResponse]
+
+
 class ComparacaoProfessoresResponse(BaseModel):
     disciplina: DisciplinaInstitucionalResponse
     professores: list[AvaliacaoAgregadaResponse]

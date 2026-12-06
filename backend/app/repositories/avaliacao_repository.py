@@ -7,6 +7,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, joinedload
 
 from app.domain.avaliacoes import ContagensAvaliacoes
+from app.domain.semestres import ContagemSemestre
 from app.models.avaliacao import Avaliacao
 from app.models.disciplina import Disciplina
 from app.models.enums import Dificuldade, QualidadeMaterial
@@ -171,4 +172,28 @@ def contar_por_disciplina_e_professores(
             regular,
             bom,
         ) in db.execute(consulta)
+    }
+
+
+def contar_recomendacoes_por_semestre(
+    db: Session, professor_id: UUID, disciplina_id: UUID
+) -> dict[str, ContagemSemestre]:
+    """Só contagens por semestre: nenhuma avaliação individual sai daqui (AC30-08)."""
+    consulta = (
+        select(
+            Avaliacao.semestre,
+            func.count(),
+            func.count().filter(Avaliacao.recomenda.is_(True)),
+        )
+        .where(
+            Avaliacao.professor_id == professor_id,
+            Avaliacao.disciplina_id == disciplina_id,
+            Avaliacao.semestre.is_not(None),
+            Avaliacao.excluido_em.is_(None),
+        )
+        .group_by(Avaliacao.semestre)
+    )
+    return {
+        semestre: ContagemSemestre(total=total, recomendacoes=recomendacoes)
+        for semestre, total, recomendacoes in db.execute(consulta)
     }

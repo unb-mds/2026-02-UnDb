@@ -17,6 +17,8 @@ from app.core import cache_publico
 from app.domain import semestres
 from app.main import app
 from app.models.avaliacao import Avaliacao
+from app.models.usuario import Usuario
+from app.schemas import avaliacao as schemas_avaliacao
 from app.models.professor import Professor
 from app.models.turma import Turma
 from app.schemas.avaliacao import AvaliacaoCreate
@@ -239,6 +241,157 @@ class SemestresElegiveisRotaTest(unittest.TestCase):
             )
 
         self.assertEqual((aceito[0], recusado[0]), (200, 422))
+
+
+class RecomendacaoPorSemestreDominioTest(unittest.TestCase):
+    def test_percentual_inteiro_por_semestre_e_minimo_sem_valor(self) -> None:
+        contagens = {
+            "2025.2": semestres.ContagemSemestre(total=3, recomendacoes=2),
+            "2025.1": semestres.ContagemSemestre(total=2, recomendacoes=2),
+            "2026.1": semestres.ContagemSemestre(total=8, recomendacoes=1),
+        }
+
+        pontos = semestres.recomendacao_por_semestre(contagens, ["2026.2", "2025.1"], 3)
+
+        self.assertEqual(
+            pontos,
+            [
+                semestres.PontoSemestre("2025.1", False),
+                semestres.PontoSemestre("2025.2", True, recomenda=67, total_avaliacoes=3),
+                # 12,5% arredonda para 13, como no RF13.
+                semestres.PontoSemestre("2026.1", True, recomenda=13, total_avaliacoes=8),
+                semestres.PontoSemestre("2026.2", False),
+            ],
+        )
+
+    def test_nao_agrupa_semestres_insuficientes_do_mesmo_ano(self) -> None:
+        contagens = {
+            "2025.1": semestres.ContagemSemestre(total=2, recomendacoes=2),
+            "2025.2": semestres.ContagemSemestre(total=2, recomendacoes=0),
+        }
+
+        pontos = semestres.recomendacao_por_semestre(contagens, [], 3)
+
+        self.assertEqual([p.dados_suficientes for p in pontos], [False, False])
+        self.assertTrue(all(p.recomenda is None and p.total_avaliacoes is None for p in pontos))
+
+
+class RecomendacaoPorSemestreRotaTest(unittest.TestCase):
+    def setUp(self) -> None:
+        base.RegistroAvaliacaoHttpTest.setUp(self)
+        cache_publico.limpar()
+        self.db.add(
+            Turma(
+                disciplina=self.disciplina,
+                unidade=self.unidade,
+                codigo="02",
+                semestre="2025.1",
+                professores=[self.professor],
+            )
+        )
+        respostas = [("2026.2", True), ("2026.2", True), ("2026.2", False), ("2025.1", True)]
+        respostas += [(None, False)] * 3
+        for indice, (semestre, recomenda) in enumerate(respostas):
+            usuario = Usuario(
+                nome=f"Aluno {indice}",
+                email=f"aluno{indice}@aluno.unb.br",
+                password_hash="hash",
+                email_confirmado=True,
+            )
+            self.db.add(usuario)
+            self.db.flush()
+            self.db.add(
+                Avaliacao(
+                    usuario_id=usuario.id,
+                    professor_id=self.professor.id,
+                    disciplina_id=self.disciplina.id,
+                    didatica=3,
+                    dificuldade="MEDIO",
+                    chamada=True,
+                    disponibiliza_material=False,
+                    recomenda=recomenda,
+                    semestre=semestre,
+                )
+            )
+        self.db.commit()
+
+    def tearDown(self) -> None:
+        cache_publico.limpar()
+        base.RegistroAvaliacaoHttpTest.tearDown(self)
+
+    def _get(self, sufixo: str):
+        with (
+            mock.patch.object(avaliacao_service, "_agora_utc", return_value=DEZEMBRO_2026),
+            TestClient(app) as cliente,
+        ):
+            return cliente.get(
+                f"/api/professores/{self.professor.id}/disciplinas/{self.disciplina.id}{sufixo}"
+            )
+
+    def test_rota_publica_devolve_so_agregados_por_semestre(self) -> None:
+        resposta = self._get("/recomendacao-por-semestre")
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.json(),
+            {
+                "professor_id": str(self.professor.id),
+                "disciplina_id": str(self.disciplina.id),
+                "minimo_avaliacoes": 3,
+                "semestres": [
+                    {"semestre": "2025.1", "dados_suficientes": False},
+                    {
+                        "semestre": "2026.2",
+                        "dados_suficientes": True,
+                        "recomenda": 67,
+                        "total_avaliacoes": 3,
+                    },
+                ],
+            },
+        )
+
+    def test_avaliacao_sem_semestre_segue_no_agregado_geral(self) -> None:
+        geral = self._get("").json()
+
+        self.assertEqual(geral["total_avaliacoes"], 7)
+        self.assertNotIn("semestre", geral)
+
+    def test_excluida_nao_entra_no_grafico(self) -> None:
+        for avaliacao in self.db.scalars(select(Avaliacao).where(Avaliacao.semestre == "2026.2")):
+            avaliacao.excluido_em = DEZEMBRO_2026
+            break
+        self.db.commit()
+
+        pontos = self._get("/recomendacao-por-semestre").json()["semestres"]
+
+        self.assertEqual(pontos[1], {"semestre": "2026.2", "dados_suficientes": False})
+
+    def test_nenhuma_resposta_individual_expoe_o_semestre(self) -> None:
+        for schema in (
+            schemas_avaliacao.AvaliacaoResponse,
+            schemas_avaliacao.MinhaAvaliacaoResponse,
+            schemas_avaliacao.AvaliacaoAgregadaSuficienteResponse,
+            schemas_avaliacao.AvaliacaoAgregadaInsuficienteResponse,
+        ):
+            with self.subTest(schema=schema.__name__):
+                self.assertNotIn("semestre", schema.model_fields)
+        # Em todo o contrato, o campo semestre só existe na entrada da avaliação e
+        # nos agregados por semestre (AC30-08), além do dado público da turma.
+        componentes = app.openapi()["components"]["schemas"]
+        com_semestre = {
+            nome
+            for nome, schema in componentes.items()
+            if "semestre" in schema.get("properties", {})
+        }
+        self.assertEqual(
+            com_semestre,
+            {
+                "AvaliacaoCreate",
+                "PontoSemestreInsuficienteResponse",
+                "PontoSemestreSuficienteResponse",
+                "TurmaInstitucionalResponse",
+            },
+        )
 
 
 if __name__ == "__main__":
