@@ -14,6 +14,8 @@ import ResultadoBento from "@/components/resultado-bento";
 import Caminho from "@/components/caminho";
 import SecaoComentarios from "@/components/secao-comentarios";
 import ReportarDadoIncorreto from "@/components/reportar-dado-incorreto";
+import RecomendacaoPorSemestreSecao from "@/components/recomendacao-por-semestre";
+import { consultarRecomendacaoPorSemestre } from "@/lib/services/avaliacoes";
 
 const MIN_AVALIACOES_EXIBICAO = 3;
 
@@ -37,9 +39,10 @@ export default async function AvaliacaoAgregadaPage({
   const avaliacao = await avaliacaoPublica(id, disciplinaId);
 
   const cliente = await clienteOriginal();
-  const [comentarios, comparacao] = await Promise.all([
+  const [comentarios, comparacao, porSemestre] = await Promise.all([
     listarComentariosPublicados(id, disciplinaId, undefined, cliente).catch(() => null),
     compararProfessoresDaDisciplina(disciplinaId, cliente).catch(() => null),
+    consultarRecomendacaoPorSemestre(id, disciplinaId, cliente).catch(() => null),
   ]);
 
   const outrosProfessores = comparacao
@@ -145,6 +148,8 @@ export default async function AvaliacaoAgregadaPage({
             />
           </section>
         )}
+
+        <RecomendacaoPorSemestreSecao dados={porSemestre} />
 
         {comentarios === null ? (
           <section aria-label="Comentários" className="border-t border-(--border) pt-6">

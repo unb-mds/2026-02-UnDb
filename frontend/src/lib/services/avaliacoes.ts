@@ -7,6 +7,7 @@ import type {
   QualidadeMaterial,
 } from "../types/avaliacao";
 import type { DisciplinaInstitucional, ProfessorInstitucional } from "../types/institucional";
+import { lerRecomendacaoPorSemestre, type RecomendacaoPorSemestre } from "../recomendacao-semestre";
 
 /**
  * Destino implementado pela #39 no router de avaliações. A integração completa da
@@ -44,6 +45,20 @@ export async function consultarSemestresElegiveis(
   );
   if (!Array.isArray(resposta?.semestres)) throw new Error("Resposta de semestres incompatível com o contrato.");
   return resposta.semestres.filter((item): item is string => typeof item === "string" && /^[0-9]{4}\.[12]$/.test(item));
+}
+
+/** GET .../recomendacao-por-semestre — RF30, #321. Só agregados por semestre. */
+export async function consultarRecomendacaoPorSemestre(
+  professorId: string,
+  disciplinaId: string,
+  opcoes: OpcoesConsulta = {},
+): Promise<RecomendacaoPorSemestre> {
+  const wire = await apiClient.request<unknown>(
+    `/api/professores/${professorId}/disciplinas/${disciplinaId}/recomendacao-por-semestre`,
+    {},
+    opcoes,
+  );
+  return lerRecomendacaoPorSemestre(wire);
 }
 
 interface AvaliacaoAgregadaWireBase {
