@@ -60,7 +60,9 @@ const fixture = createServer(async (req, res) => {
   const institucional = req.url.startsWith("/api/professores/") || req.url.startsWith("/api/disciplinas/");
   if (institucional && consultaInterrompida) { req.socket.destroy(); return; }
   if (institucional && statusConsulta !== 200) { res.writeHead(statusConsulta).end(JSON.stringify({detail:"Serviço indisponível"})); return; }
-  if (req.url === `/api${caminho}`) {
+  if (req.url === `/api${caminho}/semestres`) {
+    res.end(JSON.stringify({ semestres: ["2026.2", "2026.1"] }));
+  } else if (req.url === `/api${caminho}`) {
     res.end(JSON.stringify({
       professor_id: professorId, disciplina_id: disciplinaId,
       professor: { id: professorId, nome: "Professor de teste", departamento: "CIC" },
@@ -303,12 +305,20 @@ try {
       assert.ok(!(await texto()).includes("Avaliação registrada com sucesso"));
     }
     statusEnvio = 200;
+    // RF30 (#322): semestre opcional; sem escolha, o campo não vai no corpo.
+    assert.ok(envios.length > 0 && envios.every((envio) => !("semestre" in envio.body)));
+    assert.deepEqual(await avaliar('[...document.querySelectorAll("#campo-semestre option")].map((o) => [o.value, o.textContent])'), [
+      ["", "Não informar agora"], ["2026.2", "2º semestre de 2026"], ["2026.1", "1º semestre de 2026"], ["REMOVER", "Remover o semestre informado antes"],
+    ]);
+    assert.equal(await avaliar('document.querySelector("label[for=campo-semestre]").textContent.includes("Semestre em que cursou")'), true);
+    await avaliar('const s = document.querySelector("#campo-semestre"); s.value = "2026.1"; s.dispatchEvent(new Event("change", {bubbles:true}))');
     const enviosAntes = envios.length;
     await avaliar('document.querySelector("main form").dispatchEvent(new Event("submit", {bubbles:true, cancelable:true})); document.querySelector("main form").dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}))');
     await aguardarTexto("Avaliação registrada com sucesso");
     assert.equal(envios.length, enviosAntes + 1, "duas submissões consecutivas não duplicam o envio");
     assert.ok(envios.at(-1).cookie.includes("undb_session="));
     assert.ok(!("usuario_id" in envios.at(-1).body));
+    assert.equal(envios.at(-1).body.semestre, "2026.1");
     assert.ok(consultasSessao > 0);
   }
   // Acesso direto não predefine respostas e mantém os cinco campos obrigatórios.

@@ -28,6 +28,24 @@ export async function enviarAvaliacaoComComentario(dados: AvaliacaoInput, signal
   return { id: resposta.id, comentario_erro: resposta.comentario_erro, ...(estado ? { comentario_estado: estado } : {}) };
 }
 
+/**
+ * GET /api/professores/{professorId}/disciplinas/{disciplinaId}/semestres — RF30, #320.
+ * Semestres com turma do professor na disciplina, do mais recente ao mais antigo.
+ */
+export async function consultarSemestresElegiveis(
+  professorId: string,
+  disciplinaId: string,
+  opcoes: OpcoesConsulta = {},
+): Promise<string[]> {
+  const resposta = await apiClient.request<{ semestres?: unknown }>(
+    `/api/professores/${professorId}/disciplinas/${disciplinaId}/semestres`,
+    {},
+    opcoes,
+  );
+  if (!Array.isArray(resposta?.semestres)) throw new Error("Resposta de semestres incompatível com o contrato.");
+  return resposta.semestres.filter((item): item is string => typeof item === "string" && /^[0-9]{4}\.[12]$/.test(item));
+}
+
 interface AvaliacaoAgregadaWireBase {
   professor_id: string;
   disciplina_id: string;

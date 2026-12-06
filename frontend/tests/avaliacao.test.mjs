@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const carregar = (arquivo) => import(pathToFileURL(join(process.env.AVALIACAO_TEST_BUILD, arquivo)));
-const { criteriosAvaliacao, criarEntradaAvaliacao, mensagemErroAvaliacao } = await carregar("avaliacao-formulario.js");
-const { enviarAvaliacao } = await carregar("services/avaliacoes.js");
+const { criteriosAvaliacao, criarEntradaAvaliacao, mensagemErroAvaliacao, REMOVER_SEMESTRE, rotuloSemestre } = await carregar("avaliacao-formulario.js");
+const { enviarAvaliacao, consultarSemestresElegiveis } = await carregar("services/avaliacoes.js");
 const { consultarSessao } = await carregar("services/auth.js");
 const { ApiError } = await carregar("services/http-error.js");
 const { apiClient } = await carregar("services/api-client.js");
@@ -44,6 +44,29 @@ test("não transforma respostas Não em true nem envia identidade ou comentário
     dificuldade: "MEDIO", chamada: false, recomenda: false,
     disponibiliza_material: false, qualidade_material: null,
   });
+});
+
+test("RF30: semestre vazio é omitido, REMOVER envia null e valor válido segue no corpo", () => {
+  assert.ok(!("semestre" in criarEntradaAvaliacao(formulario(), "p", "d")));
+  assert.ok(!("semestre" in criarEntradaAvaliacao(formulario({ semestre: "" }), "p", "d")));
+  assert.equal(criarEntradaAvaliacao(formulario({ semestre: REMOVER_SEMESTRE }), "p", "d").semestre, null);
+  assert.equal(criarEntradaAvaliacao(formulario({ semestre: "2026.1" }), "p", "d").semestre, "2026.1");
+  for (const semestre of ["2026.3", "2026-1", "26.1", "x"]) {
+    assert.throws(() => criarEntradaAvaliacao(formulario({ semestre }), "p", "d"), /semestre válido/);
+  }
+  assert.equal(rotuloSemestre("2026.1"), "1º semestre de 2026");
+});
+
+test("RF30: consulta os semestres elegíveis e descarta valores fora do formato", async (t) => {
+  const chamadas = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    chamadas.push(new URL(url).pathname);
+    return Response.json({ semestres: ["2026.2", "2026.3", 2025, "2025.1"] });
+  });
+  assert.deepEqual(await consultarSemestresElegiveis("p", "d"), ["2026.2", "2025.1"]);
+  assert.deepEqual(chamadas, ["/api/professores/p/disciplinas/d/semestres"]);
+  t.mock.method(globalThis, "fetch", async () => Response.json({}));
+  await assert.rejects(consultarSemestresElegiveis("p", "d"), /incompatível/);
 });
 
 test("converte todas as combinações válidas para o schema individual", () => {

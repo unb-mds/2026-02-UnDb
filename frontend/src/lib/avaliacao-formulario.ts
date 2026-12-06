@@ -9,6 +9,26 @@ export const criteriosAvaliacao = [
   { nome: "recomenda", rotulo: "Recomenda a matéria", opcoes: [["true", "Sim"], ["false", "Não"]] },
 ] as const;
 
+/** Valor do seletor que remove o semestre informado antes (AC30-03). */
+export const REMOVER_SEMESTRE = "REMOVER";
+export const FORMATO_SEMESTRE = /^[0-9]{4}\.[12]$/;
+
+/** Rótulo legível de AAAA.N, como “1º semestre de 2026”. */
+export function rotuloSemestre(semestre: string): string {
+  const [ano, periodo] = semestre.split(".");
+  return `${periodo}º semestre de ${ano}`;
+}
+
+function lerSemestre(formulario: FormData): { semestre?: string | null } {
+  const valor = formulario.get("semestre");
+  if (valor === null || valor === "") return {};
+  if (valor === REMOVER_SEMESTRE) return { semestre: null };
+  if (typeof valor !== "string" || !FORMATO_SEMESTRE.test(valor)) {
+    throw new Error("Selecione um semestre válido ou deixe sem informar.");
+  }
+  return { semestre: valor };
+}
+
 export function criarEntradaAvaliacao(
   formulario: FormData,
   professorId: string,
@@ -29,6 +49,7 @@ export function criarEntradaAvaliacao(
     dificuldade: formulario.get("dificuldade") as AvaliacaoInput["dificuldade"],
     chamada: formulario.get("chamada") === "true",
     recomenda: formulario.get("recomenda") === "true",
+    ...lerSemestre(formulario),
     ...(material === "NAO_DISPONIBILIZA"
       ? { disponibiliza_material: false, qualidade_material: null } as const
       : { disponibiliza_material: true, qualidade_material: material } as const),
@@ -44,6 +65,7 @@ const rotulosCampos: Record<string, string> = {
   disponibiliza_material: "Material",
   qualidade_material: "Material",
   recomenda: "Recomenda a matéria",
+  semestre: "Semestre cursado",
 };
 
 export function mensagemErroAvaliacao(erro: unknown): string {
