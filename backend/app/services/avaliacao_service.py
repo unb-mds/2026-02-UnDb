@@ -13,6 +13,7 @@ from app.domain.avaliacoes import (
     agregar_avaliacoes,
     agregar_contagens,
 )
+from app.domain import semestres
 from app.models.avaliacao import Avaliacao
 from app.models.usuario import Usuario
 from app.repositories import (
@@ -31,6 +32,10 @@ MIN_AVALIACOES_EXIBICAO = 3
 
 
 class RecursoNaoEncontradoError(Exception):
+    pass
+
+
+class SemestreInvalidoError(ValueError):
     pass
 
 
@@ -55,6 +60,8 @@ def _persistir_avaliacao(
         qualidade_material=dados.qualidade_material,
         recomenda=dados.recomenda,
         atualizado_em=_agora_utc(),
+        semestre=dados.semestre,
+        atualizar_semestre="semestre" in dados.model_fields_set,
     )
 
 
@@ -84,6 +91,15 @@ def _criar_ou_substituir_comentario(
     return versao.id
 
 
+def _validar_semestre(semestre: str | None) -> None:
+    if semestre is None:
+        return
+    if not semestres.formato_valido(semestre):
+        raise SemestreInvalidoError("semestre deve seguir o formato AAAA.N, com N igual a 1 ou 2")
+    if semestres.posterior_ao_corrente(semestre, _agora_utc()):
+        raise SemestreInvalidoError("semestre nao pode ser posterior ao semestre corrente")
+
+
 def registrar_avaliacao(
     db: Session,
     usuario: Usuario,
@@ -108,6 +124,7 @@ def registrar_avaliacao(
         db, dados.professor_id, dados.disciplina_id
     ):
         raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
+    _validar_semestre(dados.semestre)
 
     try:
         avaliacao = _persistir_avaliacao(db, usuario, dados)

@@ -49,6 +49,8 @@ def salvar_ou_substituir(
     qualidade_material: QualidadeMaterial | None,
     recomenda: bool,
     atualizado_em: datetime,
+    semestre: str | None = None,
+    atualizar_semestre: bool = False,
 ) -> Avaliacao:
     # SQLite continua restrito à suíte determinística; produção usa PostgreSQL.
     inserir = sqlite_insert if db.get_bind().dialect.name == "sqlite" else pg_insert
@@ -61,11 +63,14 @@ def salvar_ou_substituir(
         "recomenda": recomenda,
         "updated_at": atualizado_em,
     }
+    # RF30: sem o campo no envio, a substituição preserva o semestre já gravado.
+    if atualizar_semestre:
+        respostas["semestre"] = semestre
     comando = inserir(Avaliacao).values(
         usuario_id=usuario_id,
         professor_id=professor_id,
         disciplina_id=disciplina_id,
-        **respostas,
+        **{"semestre": semestre, **respostas},
     )
     # A constraint UNIQUE da migration arbitra também inserções concorrentes.
     # Preserva id/created_at e substitui todos os critérios em uma única escrita.

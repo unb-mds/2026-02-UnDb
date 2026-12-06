@@ -1,0 +1,156 @@
+"""RF30: semestre cursado na avaliação (#319)."""
+
+import asyncio
+import unittest
+from datetime import datetime, timezone
+from unittest import mock
+
+from pydantic import ValidationError
+from sqlalchemy import CheckConstraint, func, select
+from sqlalchemy.exc import IntegrityError
+
+from tests import test_avaliacao as base  # define o ambiente antes de importar app
+
+from app.domain import semestres
+from app.models.avaliacao import Avaliacao
+from app.schemas.avaliacao import AvaliacaoCreate
+from app.services import avaliacao_service
+
+DEZEMBRO_2026 = datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
+
+
+class SemestreDominioTest(unittest.TestCase):
+    def test_formato_aceita_apenas_ano_e_periodo_1_ou_2(self) -> None:
+        for valor in ("2026.1", "2026.2", "1999.2"):
+            with self.subTest(valor=valor):
+                self.assertTrue(semestres.formato_valido(valor))
+        for valor in ("2026.3", "2026.0", "26.1", "2026-1", "2026.12", " 2026.1", "２０２６.1"):
+            with self.subTest(valor=valor):
+                self.assertFalse(semestres.formato_valido(valor))
+
+    def test_semestre_corrente_segue_o_calendario_de_brasilia(self) -> None:
+        casos = (
+            (datetime(2026, 1, 1, 3, 0, tzinfo=timezone.utc), "2026.1"),
+            # 30/06 às 23h em Brasília ainda é o primeiro semestre.
+            (datetime(2026, 7, 1, 2, 0, tzinfo=timezone.utc), "2026.1"),
+            (datetime(2026, 7, 1, 3, 0, tzinfo=timezone.utc), "2026.2"),
+            (datetime(2027, 1, 1, 2, 59, tzinfo=timezone.utc), "2026.2"),
+        )
+        for instante, esperado in casos:
+            with self.subTest(instante=instante):
+                self.assertEqual(semestres.semestre_corrente(instante), esperado)
+
+    def test_posterior_ao_corrente(self) -> None:
+        self.assertFalse(semestres.posterior_ao_corrente("2026.2", DEZEMBRO_2026))
+        self.assertFalse(semestres.posterior_ao_corrente("2019.1", DEZEMBRO_2026))
+        self.assertTrue(semestres.posterior_ao_corrente("2027.1", DEZEMBRO_2026))
+
+    def test_ordena_por_ano_e_periodo(self) -> None:
+        valores = {"2025.2", "2026.1", "2024.1"}
+        self.assertEqual(semestres.ordenar(valores), ["2024.1", "2025.2", "2026.1"])
+        self.assertEqual(
+            semestres.ordenar(valores, decrescente=True), ["2026.1", "2025.2", "2024.1"]
+        )
+
+
+class SemestreSchemaEModeloTest(unittest.TestCase):
+    payload = {
+        "professor_id": "00000000-0000-0000-0000-000000000001",
+        "disciplina_id": "00000000-0000-0000-0000-000000000002",
+        "didatica": 3,
+        "dificuldade": "MEDIO",
+        "chamada": True,
+        "disponibiliza_material": False,
+        "qualidade_material": None,
+        "recomenda": True,
+    }
+
+    def test_semestre_e_opcional_e_ausencia_e_distinta_de_nulo(self) -> None:
+        sem_campo = AvaliacaoCreate.model_validate(self.payload)
+        nulo = AvaliacaoCreate.model_validate({**self.payload, "semestre": None})
+
+        self.assertIsNone(sem_campo.semestre)
+        self.assertNotIn("semestre", sem_campo.model_fields_set)
+        self.assertIn("semestre", nulo.model_fields_set)
+
+    def test_schema_rejeita_formato_invalido(self) -> None:
+        for valor in ("2026.3", "2026-1", "26.1", "2026.1 ", "２０２６.1", 20261):
+            with self.subTest(valor=valor), self.assertRaises(ValidationError):
+                AvaliacaoCreate.model_validate({**self.payload, "semestre": valor})
+
+    def test_coluna_nula_com_check_de_formato(self) -> None:
+        coluna = Avaliacao.__table__.columns["semestre"]
+        checks = {
+            item.name
+            for item in Avaliacao.__table__.constraints
+            if isinstance(item, CheckConstraint)
+        }
+
+        self.assertTrue(coluna.nullable)
+        self.assertEqual(coluna.type.length, 6)
+        self.assertIn("ck_avaliacao_semestre", checks)
+
+
+class SemestreRegistroTest(unittest.TestCase):
+    setUp = base.RegistroAvaliacaoHttpTest.setUp
+    tearDown = base.RegistroAvaliacaoHttpTest.tearDown
+
+    def _enviar(self, **campos) -> tuple[int, dict]:
+        with mock.patch.object(avaliacao_service, "_agora_utc", return_value=DEZEMBRO_2026):
+            return asyncio.run(
+                base.RegistroAvaliacaoHttpTest._request(
+                    {**self.payload, **campos}, self.token_confirmado
+                )
+            )
+
+    def _semestre_gravado(self) -> str | None:
+        self.db.expire_all()
+        return self.db.scalar(select(Avaliacao.semestre))
+
+    def test_grava_semestre_sem_devolve_lo_na_resposta(self) -> None:
+        status_code, resposta = self._enviar(semestre="2026.2")
+
+        self.assertEqual(status_code, 200)
+        self.assertEqual(self._semestre_gravado(), "2026.2")
+        self.assertNotIn("semestre", resposta)
+
+    def test_avaliacao_sem_semestre_continua_valida(self) -> None:
+        status_code, _ = self._enviar()
+
+        self.assertEqual(status_code, 200)
+        self.assertIsNone(self._semestre_gravado())
+
+    def test_rejeita_formato_invalido_e_semestre_futuro_sem_persistir(self) -> None:
+        status_code, _ = self._enviar(semestre="2026.3")
+        self.assertEqual(status_code, 422)
+
+        status_code, resposta = self._enviar(semestre="2027.1")
+        self.assertEqual(status_code, 422)
+        self.assertEqual(resposta["detail"][0]["loc"], ["body", "semestre"])
+        self.assertEqual(self.db.scalar(select(func.count()).select_from(Avaliacao)), 0)
+
+    def test_substituicao_mantem_altera_ou_remove_o_semestre_sem_duplicar(self) -> None:
+        self._enviar(semestre="2026.2")
+
+        self._enviar(didatica=1)
+        self.assertEqual(self._semestre_gravado(), "2026.2")
+
+        self._enviar(semestre=None)
+        self.assertIsNone(self._semestre_gravado())
+
+        self._enviar(semestre="2026.2")
+        self.assertEqual(self._semestre_gravado(), "2026.2")
+        self.assertEqual(self.db.scalar(select(func.count()).select_from(Avaliacao)), 1)
+
+    def test_banco_rejeita_formato_invalido(self) -> None:
+        self._enviar()
+        avaliacao = self.db.scalar(select(Avaliacao))
+        avaliacao.semestre = "2026.3"
+
+        with self.assertRaises(IntegrityError):
+            self.db.commit()
+        self.db.rollback()
+
+
+if __name__ == "__main__":
+    unittest.main()

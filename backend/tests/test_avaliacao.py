@@ -181,6 +181,7 @@ class AvaliacaoModelTest(unittest.TestCase):
                 "disponibiliza_material",
                 "qualidade_material",
                 "recomenda",
+                "semestre",
                 "created_at",
                 "updated_at",
                 "excluido_em",
