@@ -11,6 +11,7 @@ from app.schemas.avaliacao import (
     AvaliacaoAgregadaInsuficienteResponse,
     AvaliacaoAgregadaResponse,
     AvaliacaoAgregadaSuficienteResponse,
+    SemestresElegiveisResponse,
 )
 from app.services import avaliacao_service
 from app.schemas.institucional import (
@@ -98,6 +99,29 @@ def consultar_avaliacoes_professor_disciplina(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(erro),
         ) from erro
+
+
+@router.get(
+    "/{professor_id}/disciplinas/{disciplina_id}/semestres",
+    response_model=SemestresElegiveisResponse,
+)
+def listar_semestres_elegiveis(
+    professor_id: UUID,
+    disciplina_id: UUID,
+    session: Annotated[Session, Depends(get_db)],
+) -> SemestresElegiveisResponse:
+    """Opções de semestre cursado do formulário de avaliação (RF30, AC30-02)."""
+    try:
+        return cache_publico.obter_ou_carregar(
+            ("semestres_elegiveis", professor_id, disciplina_id),
+            lambda: SemestresElegiveisResponse(
+                semestres=avaliacao_service.listar_semestres_elegiveis(
+                    session, professor_id, disciplina_id
+                )
+            ),
+        )
+    except avaliacao_service.RecursoNaoEncontradoError as erro:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
 
 
 def _agregado_para_resposta(

@@ -35,3 +35,17 @@ def posterior_ao_corrente(semestre: str, instante: datetime) -> bool:
 
 def ordenar(semestres: set[str] | list[str], *, decrescente: bool = False) -> list[str]:
     return sorted(semestres, key=_chave, reverse=decrescente)
+
+
+def elegiveis(semestres_das_turmas: set[str], instante: datetime) -> list[str]:
+    """Semestres oferecidos no formulário (AC30-02), do mais recente ao mais antigo.
+
+    Valem os semestres em que há turma do professor na disciplina, no formato do
+    RF30 e até o corrente. Sem nenhum, a avaliação segue sem semestre.
+    """
+    validos = {
+        semestre
+        for semestre in semestres_das_turmas
+        if formato_valido(semestre) and not posterior_ao_corrente(semestre, instante)
+    }
+    return ordenar(validos, decrescente=True)

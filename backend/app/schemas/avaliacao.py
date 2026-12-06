@@ -127,6 +127,15 @@ AvaliacaoAgregadaResponse = (
 )
 
 
+class SemestresElegiveisResponse(BaseModel):
+    semestres: list[str] = Field(
+        description=(
+            "Semestres com turma do professor na disciplina, até o corrente, do mais "
+            "recente ao mais antigo. Lista vazia: a avaliação segue sem semestre"
+        )
+    )
+
+
 class ComparacaoProfessoresResponse(BaseModel):
     disciplina: DisciplinaInstitucionalResponse
     professores: list[AvaliacaoAgregadaResponse]

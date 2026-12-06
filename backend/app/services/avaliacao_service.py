@@ -91,13 +91,36 @@ def _criar_ou_substituir_comentario(
     return versao.id
 
 
-def _validar_semestre(semestre: str | None) -> None:
+def _validar_semestre(db: Session, dados: AvaliacaoCreate) -> None:
+    semestre = dados.semestre
     if semestre is None:
         return
     if not semestres.formato_valido(semestre):
         raise SemestreInvalidoError("semestre deve seguir o formato AAAA.N, com N igual a 1 ou 2")
     if semestres.posterior_ao_corrente(semestre, _agora_utc()):
         raise SemestreInvalidoError("semestre nao pode ser posterior ao semestre corrente")
+    elegiveis = _semestres_elegiveis(db, dados.professor_id, dados.disciplina_id)
+    if semestre not in elegiveis:
+        raise SemestreInvalidoError("nao ha turma do professor na disciplina nesse semestre")
+
+
+def _semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
+    return semestres.elegiveis(
+        turma_repository.listar_semestres_professor_disciplina(db, professor_id, disciplina_id),
+        _agora_utc(),
+    )
+
+
+def listar_semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
+    """Opções de semestre do formulário (RF30, AC30-02): dado público das turmas."""
+    professor = avaliacao_repository.obter_professor(db, professor_id)
+    if professor is None:
+        raise RecursoNaoEncontradoError("professor nao encontrado")
+    if avaliacao_repository.obter_disciplina(db, disciplina_id) is None:
+        raise RecursoNaoEncontradoError("disciplina nao encontrada")
+    if not turma_repository.existe_vinculo_professor_disciplina(db, professor.id, disciplina_id):
+        raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
+    return _semestres_elegiveis(db, professor.id, disciplina_id)
 
 
 def registrar_avaliacao(
@@ -124,7 +147,7 @@ def registrar_avaliacao(
         db, dados.professor_id, dados.disciplina_id
     ):
         raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
-    _validar_semestre(dados.semestre)
+    _validar_semestre(db, dados)
 
     try:
         avaliacao = _persistir_avaliacao(db, usuario, dados)

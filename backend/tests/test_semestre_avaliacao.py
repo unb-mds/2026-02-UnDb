@@ -4,15 +4,21 @@ import asyncio
 import unittest
 from datetime import datetime, timezone
 from unittest import mock
+from uuid import uuid4
 
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import CheckConstraint, func, select
 from sqlalchemy.exc import IntegrityError
 
 from tests import test_avaliacao as base  # define o ambiente antes de importar app
 
+from app.core import cache_publico
 from app.domain import semestres
+from app.main import app
 from app.models.avaliacao import Avaliacao
+from app.models.professor import Professor
+from app.models.turma import Turma
 from app.schemas.avaliacao import AvaliacaoCreate
 from app.services import avaliacao_service
 
@@ -51,6 +57,16 @@ class SemestreDominioTest(unittest.TestCase):
         self.assertEqual(
             semestres.ordenar(valores, decrescente=True), ["2026.1", "2025.2", "2024.1"]
         )
+
+
+class SemestresElegiveisDominioTest(unittest.TestCase):
+    def test_filtra_formato_e_futuro_e_ordena_do_mais_recente(self) -> None:
+        turmas = {"2025.1", "2026.2", "2027.1", "2024.2", "2026.3", "2026/1"}
+
+        self.assertEqual(semestres.elegiveis(turmas, DEZEMBRO_2026), ["2026.2", "2025.1", "2024.2"])
+
+    def test_sem_turma_correspondente_nao_ha_opcao(self) -> None:
+        self.assertEqual(semestres.elegiveis(set(), DEZEMBRO_2026), [])
 
 
 class SemestreSchemaEModeloTest(unittest.TestCase):
@@ -142,6 +158,13 @@ class SemestreRegistroTest(unittest.TestCase):
         self.assertEqual(self._semestre_gravado(), "2026.2")
         self.assertEqual(self.db.scalar(select(func.count()).select_from(Avaliacao)), 1)
 
+    def test_rejeita_semestre_sem_turma_do_professor_na_disciplina(self) -> None:
+        status_code, resposta = self._enviar(semestre="2025.1")
+
+        self.assertEqual(status_code, 422)
+        self.assertIn("turma", resposta["detail"][0]["msg"])
+        self.assertEqual(self.db.scalar(select(func.count()).select_from(Avaliacao)), 0)
+
     def test_banco_rejeita_formato_invalido(self) -> None:
         self._enviar()
         avaliacao = self.db.scalar(select(Avaliacao))
@@ -150,6 +173,72 @@ class SemestreRegistroTest(unittest.TestCase):
         with self.assertRaises(IntegrityError):
             self.db.commit()
         self.db.rollback()
+
+
+class SemestresElegiveisRotaTest(unittest.TestCase):
+    def setUp(self) -> None:
+        base.RegistroAvaliacaoHttpTest.setUp(self)
+        cache_publico.limpar()
+        outro_professor = Professor(nome="Outro Professor", departamento="CIC")
+        self.db.add(outro_professor)
+        self.db.flush()
+        for semestre, professores, ativa in (
+            ("2025.1", [self.professor], True),
+            ("2024.2", [self.professor], False),
+            ("2027.1", [self.professor], True),
+            ("2023.1", [outro_professor], True),
+        ):
+            self.db.add(
+                Turma(
+                    disciplina=self.disciplina,
+                    unidade=self.unidade,
+                    codigo=f"T{semestre}",
+                    semestre=semestre,
+                    professores=professores,
+                    ativa=ativa,
+                )
+            )
+        self.db.commit()
+        self.outro_professor_id = outro_professor.id
+
+    def tearDown(self) -> None:
+        cache_publico.limpar()
+        base.RegistroAvaliacaoHttpTest.tearDown(self)
+
+    def _get(self, professor_id, disciplina_id):
+        with (
+            mock.patch.object(avaliacao_service, "_agora_utc", return_value=DEZEMBRO_2026),
+            TestClient(app) as cliente,
+        ):
+            return cliente.get(
+                f"/api/professores/{professor_id}/disciplinas/{disciplina_id}/semestres"
+            )
+
+    def test_lista_semestres_das_turmas_ativas_do_professor_ate_o_corrente(self) -> None:
+        resposta = self._get(self.professor.id, self.disciplina.id)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.json(), {"semestres": ["2026.2", "2025.1"]})
+
+    def test_par_sem_vinculo_retorna_404(self) -> None:
+        outra = self._get(uuid4(), self.disciplina.id)
+
+        self.assertEqual(outra.status_code, 404)
+
+    def test_aceita_semestre_listado_e_rejeita_o_de_outro_professor(self) -> None:
+        with mock.patch.object(avaliacao_service, "_agora_utc", return_value=DEZEMBRO_2026):
+            aceito = asyncio.run(
+                base.RegistroAvaliacaoHttpTest._request(
+                    {**self.payload, "semestre": "2025.1"}, self.token_confirmado
+                )
+            )
+            recusado = asyncio.run(
+                base.RegistroAvaliacaoHttpTest._request(
+                    {**self.payload, "semestre": "2023.1"}, self.token_confirmado
+                )
+            )
+
+        self.assertEqual((aceito[0], recusado[0]), (200, 422))
 
 
 if __name__ == "__main__":
