@@ -11,6 +11,10 @@ from app.schemas.avaliacao import (
     AvaliacaoAgregadaInsuficienteResponse,
     AvaliacaoAgregadaResponse,
     AvaliacaoAgregadaSuficienteResponse,
+    PontoSemestreInsuficienteResponse,
+    PontoSemestreSuficienteResponse,
+    RecomendacaoPorSemestreResponse,
+    SemestresElegiveisResponse,
 )
 from app.services import avaliacao_service
 from app.schemas.institucional import (
@@ -98,6 +102,73 @@ def consultar_avaliacoes_professor_disciplina(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(erro),
         ) from erro
+
+
+@router.get(
+    "/{professor_id}/disciplinas/{disciplina_id}/semestres",
+    response_model=SemestresElegiveisResponse,
+)
+def listar_semestres_elegiveis(
+    professor_id: UUID,
+    disciplina_id: UUID,
+    session: Annotated[Session, Depends(get_db)],
+) -> SemestresElegiveisResponse:
+    """Opções de semestre cursado do formulário de avaliação (RF30, AC30-02)."""
+    try:
+        return cache_publico.obter_ou_carregar(
+            ("semestres_elegiveis", professor_id, disciplina_id),
+            lambda: SemestresElegiveisResponse(
+                semestres=avaliacao_service.listar_semestres_elegiveis(
+                    session, professor_id, disciplina_id
+                )
+            ),
+        )
+    except avaliacao_service.RecursoNaoEncontradoError as erro:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
+
+
+@router.get(
+    "/{professor_id}/disciplinas/{disciplina_id}/recomendacao-por-semestre",
+    response_model=RecomendacaoPorSemestreResponse,
+)
+def consultar_recomendacao_por_semestre(
+    professor_id: UUID,
+    disciplina_id: UUID,
+    session: Annotated[Session, Depends(get_db)],
+) -> RecomendacaoPorSemestreResponse:
+    """Evolução do percentual de recomendação por semestre (RF30, AC30-05)."""
+    try:
+        return cache_publico.obter_ou_carregar(
+            ("recomendacao_por_semestre", professor_id, disciplina_id),
+            lambda: _evolucao_para_resposta(
+                avaliacao_service.consultar_recomendacao_por_semestre(
+                    session, professor_id, disciplina_id
+                )
+            ),
+        )
+    except avaliacao_service.RecursoNaoEncontradoError as erro:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro)) from erro
+
+
+def _evolucao_para_resposta(
+    consulta: avaliacao_service.RecomendacaoPorSemestre,
+) -> RecomendacaoPorSemestreResponse:
+    return RecomendacaoPorSemestreResponse(
+        professor_id=consulta.professor_id,
+        disciplina_id=consulta.disciplina_id,
+        minimo_avaliacoes=consulta.minimo_avaliacoes,
+        semestres=[
+            PontoSemestreSuficienteResponse(
+                semestre=ponto.semestre,
+                dados_suficientes=True,
+                recomenda=ponto.recomenda,
+                total_avaliacoes=ponto.total_avaliacoes,
+            )
+            if ponto.dados_suficientes
+            else PontoSemestreInsuficienteResponse(semestre=ponto.semestre, dados_suficientes=False)
+            for ponto in consulta.semestres
+        ],
+    )
 
 
 def _agregado_para_resposta(

@@ -62,6 +62,13 @@ def _indice_da_moda(contagens: tuple[int, int, int]) -> int:
     return max(range(len(contagens)), key=lambda indice: (contagens[indice], indice))
 
 
+def percentual_recomendacao(recomendacoes: int, total: int) -> int:
+    """Percentual inteiro de recomendação do RF13, arredondado meio para cima."""
+    return int(
+        (Decimal(recomendacoes * 100) / total).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    )
+
+
 def agregar_contagens(contagens: ContagensAvaliacoes) -> ResultadoAgregado:
     total = contagens.total
     if not total:
@@ -79,9 +86,6 @@ def agregar_contagens(contagens: ContagensAvaliacoes) -> ResultadoAgregado:
     media_didatica = (Decimal(contagens.soma_didatica) / total).quantize(
         Decimal("0.1"), rounding=ROUND_HALF_UP
     )
-    percentual_recomendacao = (Decimal(contagens.recomendacoes * 100) / total).quantize(
-        Decimal("1"), rounding=ROUND_HALF_UP
-    )
 
     return ResultadoAgregado(
         didatica=float(media_didatica),
@@ -89,7 +93,7 @@ def agregar_contagens(contagens: ContagensAvaliacoes) -> ResultadoAgregado:
         chamada=_maioria(contagens.chamadas, total),
         disponibiliza_material=disponibiliza_material,
         qualidade_material=qualidade_material,
-        recomenda=int(percentual_recomendacao),
+        recomenda=percentual_recomendacao(contagens.recomendacoes, total),
     )
 
 

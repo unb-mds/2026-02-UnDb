@@ -8,6 +8,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     SmallInteger,
+    String,
     UniqueConstraint,
     Uuid,
     func,
@@ -16,6 +17,20 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.enums import Dificuldade, QualidadeMaterial
+
+
+# Formato AAAA.N (N = 1 ou 2) sem regex, para valer igual no PostgreSQL e no SQLite
+# da suíte. A migração 20261205_01 cria a mesma expressão.
+CHECK_SEMESTRE = (
+    "semestre IS NULL OR ("
+    "length(semestre) = 6"
+    " AND substr(semestre, 1, 1) BETWEEN '0' AND '9'"
+    " AND substr(semestre, 2, 1) BETWEEN '0' AND '9'"
+    " AND substr(semestre, 3, 1) BETWEEN '0' AND '9'"
+    " AND substr(semestre, 4, 1) BETWEEN '0' AND '9'"
+    " AND substr(semestre, 5, 1) = '.'"
+    " AND substr(semestre, 6, 1) IN ('1', '2'))"
+)
 
 
 class Avaliacao(Base):
@@ -41,6 +56,8 @@ class Avaliacao(Base):
         Enum(QualidadeMaterial, name="qualidade_material"), nullable=True
     )
     recomenda: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    # RF30: semestre cursado, opcional. Só aparece em agregados (AC30-08).
+    semestre: Mapped[str | None] = mapped_column(String(6), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -63,6 +80,7 @@ class Avaliacao(Base):
             "(NOT disponibiliza_material AND qualidade_material IS NULL)",
             name="ck_avaliacao_qualidade_material",
         ),
+        CheckConstraint(CHECK_SEMESTRE, name="ck_avaliacao_semestre"),
         UniqueConstraint(
             "usuario_id",
             "professor_id",

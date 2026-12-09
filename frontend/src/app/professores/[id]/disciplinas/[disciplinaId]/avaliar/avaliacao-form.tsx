@@ -5,7 +5,7 @@ import CriteriosAvaliacao from "@/components/criterios-avaliacao";
 import Icone from "@/components/icone";
 import MeusComentarios from "@/components/meus-comentarios";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { criarEntradaAvaliacao, mensagemErroAvaliacao } from "@/lib/avaliacao-formulario";
+import { criarEntradaAvaliacao, mensagemErroAvaliacao, REMOVER_SEMESTRE, rotuloSemestre } from "@/lib/avaliacao-formulario";
 import { consultarSessao, EVENTO_SESSAO_ALTERADA } from "@/lib/services/auth";
 import { enviarAvaliacaoComComentario } from "@/lib/services/avaliacoes";
 import { consultarMeusComentarios, retirarComentario } from "@/lib/services/comentarios";
@@ -23,8 +23,25 @@ const ORIENTACAO_ACESSO: Record<Acesso, string> = {
   confirmado: "Você está conectado e seu e-mail está confirmado. Já pode enviar sua avaliação.",
 };
 
-export default function AvaliacaoForm({ professorId, disciplinaId, retornoHref, contextoResultado }: {
-  professorId: string; disciplinaId: string; retornoHref: string; contextoResultado: ContextoResultado;
+/** RF30: semestre cursado, opcional. Só entra em agregados; nunca aparece junto da avaliação. */
+function CampoSemestre({ semestres, disabled, onChange }: { semestres: string[] | null; disabled: boolean; onChange: () => void }) {
+  return <div className="glass flex min-w-0 flex-col gap-3 rounded-2xl! p-3 sm:p-6">
+    <label htmlFor="campo-semestre" className="flex items-start gap-3"><span className="form-step" aria-hidden="true">03</span><span className="text-xl font-medium sm:text-2xl">Semestre em que cursou (opcional)</span></label>
+    {semestres?.length ? <>
+      <select id="campo-semestre" name="semestre" defaultValue="" disabled={disabled} onChange={onChange} aria-describedby="orientacao-semestre" className="field">
+        <option value="">Não informar agora</option>
+        {semestres.map((semestre) => <option key={semestre} value={semestre}>{rotuloSemestre(semestre)}</option>)}
+        <option value={REMOVER_SEMESTRE}>Remover o semestre informado antes</option>
+      </select>
+      <span id="orientacao-semestre" className="text-sm leading-relaxed text-(--muted)">Os semestres listados são os que têm turma deste professor nesta disciplina. O semestre aparece só no gráfico de recomendação por semestre, nunca junto da sua avaliação. Se você já avaliou, “Não informar agora” mantém o semestre enviado antes.</span>
+    </> : <p className="text-sm leading-relaxed text-(--muted)">{semestres === null
+      ? "Não foi possível carregar os semestres agora. Você pode enviar a avaliação sem semestre e informá-lo depois."
+      : "Não há turma deste professor nesta disciplina na base importada. A avaliação segue sem semestre."}</p>}
+  </div>;
+}
+
+export default function AvaliacaoForm({ professorId, disciplinaId, retornoHref, contextoResultado, semestres }: {
+  professorId: string; disciplinaId: string; retornoHref: string; contextoResultado: ContextoResultado; semestres: string[] | null;
 }) {
   const enviandoRef = useRef(false);
   const geracaoSessao = useRef(0);
@@ -195,8 +212,9 @@ export default function AvaliacaoForm({ professorId, disciplinaId, retornoHref, 
           {(acesso === "pendente" || acesso === "erro") && <button type="button" className="button shrink-0" onClick={() => void carregar()}>{acesso === "pendente" ? "Já confirmei, verificar novamente" : "Verificar acesso novamente"}</button>}
         </div>
         <CriteriosAvaliacao rotulosExplicitos disabled={enviando} onChange={() => { setSucesso(false); setErro(null); }} />
+        <CampoSemestre semestres={semestres} disabled={enviando} onChange={() => { setSucesso(false); setErro(null); }} />
         <label className="glass flex min-w-0 flex-col gap-3 rounded-2xl! p-3 sm:p-6">
-          <span className="flex items-start gap-3"><span className="form-step" aria-hidden="true">03</span><span className="text-xl font-medium sm:text-2xl">Novo comentário ou substituto (opcional)</span></span>
+          <span className="flex items-start gap-3"><span className="form-step" aria-hidden="true">04</span><span className="text-xl font-medium sm:text-2xl">Novo comentário ou substituto (opcional)</span></span>
           <textarea name="comentario" value={texto} disabled={enviando} rows={5} aria-describedby="orientacao-comentario" onChange={(e) => { setTexto(e.target.value); setSucesso(false); setAvisoComentario(null); }} className="field" />
           <span id="orientacao-comentario" className="text-sm leading-relaxed text-(--muted)">De 1 a 500 caracteres após remover espaços nas extremidades. Críticas acadêmicas são permitidas; não publique ofensas, ameaças, discriminação, dados pessoais ou spam. Textos novos passam pela triagem de moderação. Podem ser publicados automaticamente ou ficar pendentes para revisão humana. Deixe vazio para manter o comentário existente. Para retirar, use a ação explícita abaixo.</span>
         </label>

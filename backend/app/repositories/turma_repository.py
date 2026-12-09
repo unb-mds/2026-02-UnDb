@@ -22,6 +22,22 @@ def existe_vinculo_professor_disciplina(
     )
 
 
+def listar_semestres_professor_disciplina(
+    db: Session, professor_id: UUID, disciplina_id: UUID
+) -> set[str]:
+    consulta = (
+        select(Turma.semestre)
+        .join(turmas_professores, turmas_professores.c.turma_id == Turma.id)
+        .where(
+            turmas_professores.c.professor_id == professor_id,
+            Turma.disciplina_id == disciplina_id,
+            Turma.ativa.is_(True),
+        )
+        .distinct()
+    )
+    return set(db.scalars(consulta).all())
+
+
 def get_by_identidade(
     db: Session,
     fonte: str,

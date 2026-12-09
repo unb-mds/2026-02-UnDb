@@ -14,6 +14,8 @@ export type AvaliacaoInput = {
   chamada: boolean;
   recomenda: boolean;
   comentario?: string;
+  /** RF30: ausente mantém o semestre já informado; null o remove. */
+  semestre?: string | null;
 } & (
   | { disponibiliza_material: false; qualidade_material: null }
   | { disponibiliza_material: true; qualidade_material: QualidadeMaterial }

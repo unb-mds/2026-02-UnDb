@@ -7,6 +7,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, joinedload
 
 from app.domain.avaliacoes import ContagensAvaliacoes
+from app.domain.semestres import ContagemSemestre
 from app.models.avaliacao import Avaliacao
 from app.models.disciplina import Disciplina
 from app.models.enums import Dificuldade, QualidadeMaterial
@@ -49,6 +50,8 @@ def salvar_ou_substituir(
     qualidade_material: QualidadeMaterial | None,
     recomenda: bool,
     atualizado_em: datetime,
+    semestre: str | None = None,
+    atualizar_semestre: bool = False,
 ) -> Avaliacao:
     # SQLite continua restrito à suíte determinística; produção usa PostgreSQL.
     inserir = sqlite_insert if db.get_bind().dialect.name == "sqlite" else pg_insert
@@ -61,11 +64,14 @@ def salvar_ou_substituir(
         "recomenda": recomenda,
         "updated_at": atualizado_em,
     }
+    # RF30: sem o campo no envio, a substituição preserva o semestre já gravado.
+    if atualizar_semestre:
+        respostas["semestre"] = semestre
     comando = inserir(Avaliacao).values(
         usuario_id=usuario_id,
         professor_id=professor_id,
         disciplina_id=disciplina_id,
-        **respostas,
+        **{"semestre": semestre, **respostas},
     )
     # A constraint UNIQUE da migration arbitra também inserções concorrentes.
     # Preserva id/created_at e substitui todos os critérios em uma única escrita.
@@ -166,4 +172,28 @@ def contar_por_disciplina_e_professores(
             regular,
             bom,
         ) in db.execute(consulta)
+    }
+
+
+def contar_recomendacoes_por_semestre(
+    db: Session, professor_id: UUID, disciplina_id: UUID
+) -> dict[str, ContagemSemestre]:
+    """Só contagens por semestre: nenhuma avaliação individual sai daqui (AC30-08)."""
+    consulta = (
+        select(
+            Avaliacao.semestre,
+            func.count(),
+            func.count().filter(Avaliacao.recomenda.is_(True)),
+        )
+        .where(
+            Avaliacao.professor_id == professor_id,
+            Avaliacao.disciplina_id == disciplina_id,
+            Avaliacao.semestre.is_not(None),
+            Avaliacao.excluido_em.is_(None),
+        )
+        .group_by(Avaliacao.semestre)
+    )
+    return {
+        semestre: ContagemSemestre(total=total, recomendacoes=recomendacoes)
+        for semestre, total, recomendacoes in db.execute(consulta)
     }

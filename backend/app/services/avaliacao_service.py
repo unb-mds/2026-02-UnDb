@@ -13,6 +13,7 @@ from app.domain.avaliacoes import (
     agregar_avaliacoes,
     agregar_contagens,
 )
+from app.domain import semestres
 from app.models.avaliacao import Avaliacao
 from app.models.usuario import Usuario
 from app.repositories import (
@@ -31,6 +32,10 @@ MIN_AVALIACOES_EXIBICAO = 3
 
 
 class RecursoNaoEncontradoError(Exception):
+    pass
+
+
+class SemestreInvalidoError(ValueError):
     pass
 
 
@@ -55,6 +60,8 @@ def _persistir_avaliacao(
         qualidade_material=dados.qualidade_material,
         recomenda=dados.recomenda,
         atualizado_em=_agora_utc(),
+        semestre=dados.semestre,
+        atualizar_semestre="semestre" in dados.model_fields_set,
     )
 
 
@@ -84,6 +91,68 @@ def _criar_ou_substituir_comentario(
     return versao.id
 
 
+def _validar_semestre(db: Session, dados: AvaliacaoCreate) -> None:
+    semestre = dados.semestre
+    if semestre is None:
+        return
+    if not semestres.formato_valido(semestre):
+        raise SemestreInvalidoError("semestre deve seguir o formato AAAA.N, com N igual a 1 ou 2")
+    if semestres.posterior_ao_corrente(semestre, _agora_utc()):
+        raise SemestreInvalidoError("semestre nao pode ser posterior ao semestre corrente")
+    elegiveis = _semestres_elegiveis(db, dados.professor_id, dados.disciplina_id)
+    if semestre not in elegiveis:
+        raise SemestreInvalidoError("nao ha turma do professor na disciplina nesse semestre")
+
+
+def _semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
+    return semestres.elegiveis(
+        turma_repository.listar_semestres_professor_disciplina(db, professor_id, disciplina_id),
+        _agora_utc(),
+    )
+
+
+def _resolver_par(db: Session, professor_id: UUID, disciplina_id: UUID) -> UUID:
+    professor = avaliacao_repository.obter_professor(db, professor_id)
+    if professor is None:
+        raise RecursoNaoEncontradoError("professor nao encontrado")
+    if avaliacao_repository.obter_disciplina(db, disciplina_id) is None:
+        raise RecursoNaoEncontradoError("disciplina nao encontrada")
+    if not turma_repository.existe_vinculo_professor_disciplina(db, professor.id, disciplina_id):
+        raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
+    return professor.id
+
+
+def listar_semestres_elegiveis(db: Session, professor_id: UUID, disciplina_id: UUID) -> list[str]:
+    """Opções de semestre do formulário (RF30, AC30-02): dado público das turmas."""
+    professor_id = _resolver_par(db, professor_id, disciplina_id)
+    return _semestres_elegiveis(db, professor_id, disciplina_id)
+
+
+@dataclass(frozen=True)
+class RecomendacaoPorSemestre:
+    professor_id: UUID
+    disciplina_id: UUID
+    minimo_avaliacoes: int
+    semestres: list[semestres.PontoSemestre]
+
+
+def consultar_recomendacao_por_semestre(
+    db: Session, professor_id: UUID, disciplina_id: UUID
+) -> RecomendacaoPorSemestre:
+    """Evolução da recomendação do par professor e disciplina (RF30, AC30-05)."""
+    professor_id = _resolver_par(db, professor_id, disciplina_id)
+    return RecomendacaoPorSemestre(
+        professor_id=professor_id,
+        disciplina_id=disciplina_id,
+        minimo_avaliacoes=MIN_AVALIACOES_EXIBICAO,
+        semestres=semestres.recomendacao_por_semestre(
+            avaliacao_repository.contar_recomendacoes_por_semestre(db, professor_id, disciplina_id),
+            _semestres_elegiveis(db, professor_id, disciplina_id),
+            MIN_AVALIACOES_EXIBICAO,
+        ),
+    )
+
+
 def registrar_avaliacao(
     db: Session,
     usuario: Usuario,
@@ -108,6 +177,7 @@ def registrar_avaliacao(
         db, dados.professor_id, dados.disciplina_id
     ):
         raise RecursoNaoEncontradoError("professor nao possui vinculo com a disciplina")
+    _validar_semestre(db, dados)
 
     try:
         avaliacao = _persistir_avaliacao(db, usuario, dados)

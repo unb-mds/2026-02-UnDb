@@ -4,7 +4,7 @@ import { comContextoBusca, lerContextoBusca, urlBusca, type ParametrosBusca } fr
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { identificadorValido } from "@/lib/identificador";
-import { consultarAvaliacaoAgregada } from "@/lib/services/avaliacoes";
+import { consultarAvaliacaoAgregada, consultarSemestresElegiveis } from "@/lib/services/avaliacoes";
 import { ApiError } from "@/lib/services/http-error";
 import { caminhoAvaliacao } from "@/lib/retorno-avaliacao";
 import AvaliacaoForm from "./avaliacao-form";
@@ -24,6 +24,10 @@ export default async function AvaliarPage({ params, searchParams }: {
     if (erro instanceof ApiError && erro.naoEncontrado) notFound();
     return null;
   });
+  // RF30: opções de semestre vindas das turmas (#320); falha não impede avaliar sem semestre.
+  const semestres = avaliacao
+    ? await consultarSemestresElegiveis(avaliacao.professorId, avaliacao.disciplinaId, await clienteOriginal()).catch(() => null)
+    : null;
 
   return (
     <main className="relative isolate flex flex-1 flex-col overflow-hidden bg-background">
@@ -59,7 +63,7 @@ export default async function AvaliarPage({ params, searchParams }: {
                 <dd className="mt-1 font-medium">{nomeUnidade(avaliacao.disciplina)}</dd>
               </div>
             </dl>
-            <AvaliacaoForm professorId={avaliacao.professorId} disciplinaId={avaliacao.disciplinaId} retornoHref={retornoHref} contextoResultado={{ professor: avaliacao.professor.nome, disciplina: avaliacao.disciplina.nome, codigo: avaliacao.disciplina.codigo, resultadosHref: contexto ? urlBusca(contexto) : consultaHref }} />
+            <AvaliacaoForm semestres={semestres} professorId={avaliacao.professorId} disciplinaId={avaliacao.disciplinaId} retornoHref={retornoHref} contextoResultado={{ professor: avaliacao.professor.nome, disciplina: avaliacao.disciplina.nome, codigo: avaliacao.disciplina.codigo, resultadosHref: contexto ? urlBusca(contexto) : consultaHref }} />
           </>
         ) : (
           <p role="alert" className="status-box error">

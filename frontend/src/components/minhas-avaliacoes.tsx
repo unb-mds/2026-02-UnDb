@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { consultarMinhasAvaliacoes, type MinhasAvaliacoes } from "@/lib/services/minhas-avaliacoes";
 import { EVENTO_SESSAO_ALTERADA } from "@/lib/services/auth";
+import { caminhoAvaliacao } from "@/lib/retorno-avaliacao";
 import { ApiError, mensagemErroTemporario } from "@/lib/services/http-error";
 
 const dificuldade = { FACIL: "Fácil", MEDIO: "Média", DIFICIL: "Difícil" };
@@ -46,7 +47,8 @@ export default function MinhasAvaliacoesPainel() {
             <div><dt className="text-xs text-(--muted)">Recomenda</dt><dd>{a.recomenda ? "Sim" : "Não"}</dd></div>
           </dl>
           <p className="mb-3 text-xs text-(--muted)">Atualizada em <time dateTime={a.updated_at}>{new Date(a.updated_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</time></p>
-          <Link href={`/professores/${a.professor_id}/disciplinas/${a.disciplina_id}`} className="link text-sm">Ver avaliações da disciplina →</Link>
+          <div className="flex flex-col gap-2"><Link href={`/professores/${a.professor_id}/disciplinas/${a.disciplina_id}`} className="link text-sm">Ver avaliações da disciplina →</Link>
+          <Link href={caminhoAvaliacao(a.professor_id, a.disciplina_id)} className="link text-sm">Editar avaliação ou informar o semestre →</Link></div>
         </li>)}
       </ul>}
       {consulta.dados.total > consulta.dados.tamanho && <nav aria-label="Páginas das minhas avaliações" className="flex flex-wrap items-center justify-between gap-3">

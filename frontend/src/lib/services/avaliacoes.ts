@@ -7,6 +7,7 @@ import type {
   QualidadeMaterial,
 } from "../types/avaliacao";
 import type { DisciplinaInstitucional, ProfessorInstitucional } from "../types/institucional";
+import { lerRecomendacaoPorSemestre, type RecomendacaoPorSemestre } from "../recomendacao-semestre";
 
 /**
  * Destino implementado pela #39 no router de avaliações. A integração completa da
@@ -26,6 +27,38 @@ export async function enviarAvaliacaoComComentario(dados: AvaliacaoInput, signal
   const estado = "comentario_estado" in resposta ? resposta.comentario_estado : null;
   if (estado !== null && estado !== "PENDENTE" && estado !== "PUBLICADO") throw new Error("Estado de comentário incompatível.");
   return { id: resposta.id, comentario_erro: resposta.comentario_erro, ...(estado ? { comentario_estado: estado } : {}) };
+}
+
+/**
+ * GET /api/professores/{professorId}/disciplinas/{disciplinaId}/semestres — RF30, #320.
+ * Semestres com turma do professor na disciplina, do mais recente ao mais antigo.
+ */
+export async function consultarSemestresElegiveis(
+  professorId: string,
+  disciplinaId: string,
+  opcoes: OpcoesConsulta = {},
+): Promise<string[]> {
+  const resposta = await apiClient.request<{ semestres?: unknown }>(
+    `/api/professores/${professorId}/disciplinas/${disciplinaId}/semestres`,
+    {},
+    opcoes,
+  );
+  if (!Array.isArray(resposta?.semestres)) throw new Error("Resposta de semestres incompatível com o contrato.");
+  return resposta.semestres.filter((item): item is string => typeof item === "string" && /^[0-9]{4}\.[12]$/.test(item));
+}
+
+/** GET .../recomendacao-por-semestre — RF30, #321. Só agregados por semestre. */
+export async function consultarRecomendacaoPorSemestre(
+  professorId: string,
+  disciplinaId: string,
+  opcoes: OpcoesConsulta = {},
+): Promise<RecomendacaoPorSemestre> {
+  const wire = await apiClient.request<unknown>(
+    `/api/professores/${professorId}/disciplinas/${disciplinaId}/recomendacao-por-semestre`,
+    {},
+    opcoes,
+  );
+  return lerRecomendacaoPorSemestre(wire);
 }
 
 interface AvaliacaoAgregadaWireBase {

@@ -26,6 +26,11 @@ def registrar_avaliacao(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(erro),
         ) from erro
+    except avaliacao_service.SemestreInvalidoError as erro:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=[{"loc": ["body", "semestre"], "msg": str(erro), "type": "value_error"}],
+        ) from erro
     resposta = AvaliacaoResponse.model_validate(avaliacao)
     resposta.comentario_erro = dados.comentario_erro
     resposta.comentario_estado = getattr(avaliacao, "_comentario_estado", None)

@@ -9,6 +9,7 @@ from alembic import command
 from alembic.config import Config
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 
@@ -83,6 +84,8 @@ def main():
     }:
         raise ValueError("Exige banco local reservado undb_266_test ou ci, nunca produção.")
     cfg = Config("alembic.ini")
+    # get_current_head falha se houver mais de uma cabeça: a reconciliação exige uma só.
+    cabeca = ScriptDirectory.from_config(cfg).get_current_head()
     engine = create_engine(url, hide_parameters=True)
     for origem in ("develop_02", "votos_03", "retencao_02", "acessos_03", "pr280_04"):
         command.downgrade(cfg, "base")
@@ -109,7 +112,8 @@ def main():
         command.upgrade(cfg, "head")
         command.check(cfg)
         with engine.connect() as conn:
-            assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "20261117_05"
+            # Todo histórico converge para a cabeça única, que segue as migrações novas.
+            assert conn.scalar(text("SELECT version_num FROM alembic_version")) == cabeca
             cols = {c["name"] for c in inspect(conn).get_columns("usuarios")}
             assert {"termos_versao", "termos_ciencia_em", "excluido_em"} <= cols
             assert {"votos_comentario", "registros_acesso"} <= set(inspect(conn).get_table_names())

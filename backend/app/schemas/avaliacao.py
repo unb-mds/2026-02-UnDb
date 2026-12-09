@@ -11,6 +11,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.domain.semestres import FORMATO_SEMESTRE
 from app.models.enums import Dificuldade, QualidadeMaterial, EstadoComentario
 from app.schemas.institucional import (
     DisciplinaInstitucionalResponse,
@@ -56,6 +57,16 @@ class AvaliacaoCreate(AvaliacaoBase):
         description=(
             "Texto opcional do comentário (1 a 500 caracteres após "
             "desconsiderar espaços iniciais e finais)"
+        ),
+    )
+    semestre: str | None = Field(
+        default=None,
+        pattern=FORMATO_SEMESTRE,
+        description=(
+            "Semestre cursado, opcional, no formato AAAA.N (N = 1 ou 2), entre os "
+            "semestres com turma do professor na disciplina. Ausente mantém o semestre "
+            "já informado na substituição; nulo o remove. Nunca é devolvido junto da "
+            "avaliação individual (AC30-08)"
         ),
     )
 
@@ -114,6 +125,36 @@ class AvaliacaoAgregadaSuficienteResponse(AvaliacaoAgregadaBaseResponse):
 AvaliacaoAgregadaResponse = (
     AvaliacaoAgregadaSuficienteResponse | AvaliacaoAgregadaInsuficienteResponse
 )
+
+
+class SemestresElegiveisResponse(BaseModel):
+    semestres: list[str] = Field(
+        description=(
+            "Semestres com turma do professor na disciplina, até o corrente, do mais "
+            "recente ao mais antigo. Lista vazia: a avaliação segue sem semestre"
+        )
+    )
+
+
+class PontoSemestreInsuficienteResponse(BaseModel):
+    semestre: str
+    dados_suficientes: Literal[False]
+
+
+class PontoSemestreSuficienteResponse(BaseModel):
+    semestre: str
+    dados_suficientes: Literal[True]
+    recomenda: int = Field(ge=0, le=100, description="Percentual inteiro, como no RF13")
+    total_avaliacoes: int = Field(ge=0)
+
+
+class RecomendacaoPorSemestreResponse(BaseModel):
+    """Só agregados por semestre; nenhuma avaliação individual (AC30-08)."""
+
+    professor_id: UUID
+    disciplina_id: UUID
+    minimo_avaliacoes: int
+    semestres: list[PontoSemestreSuficienteResponse | PontoSemestreInsuficienteResponse]
 
 
 class ComparacaoProfessoresResponse(BaseModel):
